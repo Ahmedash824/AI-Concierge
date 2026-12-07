@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -20,11 +21,23 @@ from app.llm.factory import create_llm
 from app.rag.manager import IndexManager
 from app.services.chat import ChatEngine
 from app.services.handoff import HandoffFlow
+from app.services.indexing import auto_index
 from app.services.memory import SessionStore
 from app.services.notify import Notifier
-from app.tenants.loader import TenantRegistry
+from app.tenants.loader import TenantError, TenantRegistry
 
 log = logging.getLogger(__name__)
+
+
+def seed_tenants(settings: Settings) -> None:
+    """On a fresh persistent disk, start from the tenants bundled in the image (admin edits then persist)."""
+    seed, target = settings.tenants_seed_dir, settings.tenants_dir
+    if not seed or not seed.is_dir() or seed.resolve() == target.resolve():
+        return
+    if target.is_dir() and any(target.iterdir()):
+        return
+    shutil.copytree(seed, target, dirs_exist_ok=True)
+    log.info("seeded %s from %s", target, seed)
 
 
 def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = None) -> FastAPI:
@@ -33,13 +46,27 @@ def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = No
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            settings.data_dir.mkdir(parents=True, exist_ok=True)
+            (settings.data_dir / ".write-test").touch()
+            seed_tenants(settings)
+        except PermissionError as exc:
+            raise RuntimeError(
+                f"{settings.data_dir} is not writable by this user ({exc}). On Railway set RAILWAY_RUN_UID=0; "
+                "elsewhere make the volume writable by uid 1000. See docs/DEPLOY.md."
+            ) from exc
         app.state.db.create_all()
         loaded = app.state.registry.load_all()
         log.info("tenants available: %s", ", ".join(loaded) or "(none)")
+        if settings.auto_index:
+            ok = [tid for tid, t in loaded.items() if not isinstance(t, TenantError)]
+            if started := auto_index(app.state, ok):
+                log.info("indexing in the background: %s", ", ".join(started))
         if settings.admin_password_hash and settings.secret_key == "change-me":
             log.warning("SECRET_KEY is the default value: set a random SECRET_KEY before exposing /admin")
         yield
+        for task in list(app.state.background):
+            task.cancel()
         await app.state.notifier.wait_idle()
         app.state.db.engine.dispose()
 

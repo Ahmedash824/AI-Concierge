@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
 import io
 import logging
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
@@ -20,6 +19,7 @@ from app.core.security import make_token, verify_password, verify_token
 from app.db.models import REQUEST_STATUSES, ServiceRequest
 from app.rag.loaders import SUPPORTED_SUFFIXES
 from app.services import analytics
+from app.services.indexing import start_reindex
 from app.tenants.loader import Tenant, TenantError, TenantInvalid, TenantNotFound
 from app.tenants.writer import knowledge_path, list_knowledge, safe_filename, save_catalog, save_config
 
@@ -221,26 +221,7 @@ def delete_knowledge(t: AdminTenant, name: str) -> dict:
 
 
 def _start_reindex(request: Request, tenant_id: str, *, full: bool) -> dict:
-    jobs: dict[str, dict] = request.app.state.index_jobs
-    current = jobs.get(tenant_id)
-    if current and current["status"] == "running":
-        return current
-    job = {"status": "running", "full": full, "started_at": datetime.now(UTC).isoformat()}
-    jobs[tenant_id] = job
-
-    async def run() -> None:
-        try:
-            report = await asyncio.to_thread(request.app.state.indexes.reindex, tenant_id, full=full)
-            job.update(status="done", summary=report.summary(), errors=report.errors)
-        except Exception as exc:
-            log.exception("re-index of %s failed", tenant_id)
-            job.update(status="error", summary=str(exc))
-        job["finished_at"] = datetime.now(UTC).isoformat()
-
-    task = asyncio.get_running_loop().create_task(run())
-    request.app.state.background.add(task)
-    task.add_done_callback(request.app.state.background.discard)
-    return job
+    return start_reindex(request.app.state, tenant_id, full=full, reason="admin")
 
 
 @router.post("/tenants/{tenant}/reindex", dependencies=[Admin])

@@ -1,19 +1,186 @@
 # AI Concierge
 
-White-label, multi-tenant AI customer-service assistant (Arabic/English RAG). One codebase; each client is a folder under `tenants/`.
+A white-label AI customer-service assistant for hotels, clinics, restaurants and other service businesses. It answers in **Arabic and English** from the business's own documents. It shows the catalog (rooms, packages, services) as cards and hands requests to the right team by email, webhook or WhatsApp link.
 
-> Work in progress — full README (with Arabic summary) arrives in Phase 7.
+One codebase serves many clients. Each client is a folder under `tenants/`, and adding one needs no code changes.
 
-## Quick start
+> 🇸🇦 [الملخص بالعربية في آخر الصفحة](#ملخص-بالعربية)
+
+<p>
+  <img src="docs/screenshots/guest-mobile.png" alt="Guest landing page on a phone" width="220">
+  <img src="docs/screenshots/chat-arabic.png" alt="Arabic chat with a catalog card" width="220">
+  <img src="docs/screenshots/handoff.png" alt="Booking request handed to the reservations team" width="220">
+</p>
+<p>
+  <img src="docs/screenshots/admin-overview.png" alt="Admin overview with stats" width="560">
+</p>
+
+The screenshots use the offline `extractive` demo mode; with Gemini, the answers are written in a natural concierge voice.
+
+## Features
+
+- **Grounded answers.** Hybrid search (BM25 + embeddings, fused with RRF) over PDF, DOCX, Markdown, TXT, CSV and web pages, plus the catalog itself.
+  - If the answer is not in the documents, the assistant says it doesn't know and offers to connect the guest with staff.
+- **Arabic and English.** The assistant replies in the guest's language, including Egyptian and Gulf dialect questions. RTL layout, Arabic-aware tokenisation.
+- **Streaming chat** with memory, suggested replies and gentle, relevant upsell from the catalog.
+- **Handoff to staff.** The assistant collects the details each team needs (name, phone, dates, guests…), checks them and confirms with the guest.
+  - It then saves the request with a reference number like `SB-261207-G4UY`.
+  - The team is notified by email, by a signed webhook, and through a WhatsApp deep link.
+- **Guest UI.** Mobile-first landing page and chat, plus an embeddable widget: one `<script>` line on any website.
+- **Admin panel.**
+  - Edit the business info, teams and catalog, including images.
+  - Upload knowledge files and re-index without restarting.
+  - View conversations and service requests, and change request status.
+  - Stats, and a QR code (PNG/SVG).
+- **Safety.**
+  - Defences against prompt injection.
+  - Card numbers are detected (Luhn check) and masked, and payment details are refused.
+  - Rate limiting per IP and per session.
+  - The admin password is stored as an scrypt hash; admin sessions use signed cookies.
+- **Analytics.** Every turn is logged with retrieved chunk ids, latency, first-token time and tokens.
+- **Providers.** Gemini Flash by default, or Groq. An offline `extractive` mode runs demos without an API key.
+
+## Quick start (local)
+
+Requires Python 3.12+.
 
 ```bash
-cp .env.example .env            # add GEMINI_API_KEY (or set LLM_PROVIDER=fake)
-python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-python -m app.cli validate      # check every tenant.yaml / catalog.yaml
-uvicorn app.main:app --reload   # http://localhost:8000/health
-pytest
+cp .env.example .env              # put your GEMINI_API_KEY in .env (https://aistudio.google.com/apikey)
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt        # Windows: .venv\Scripts\pip ...
+python -m app.cli validate        # check every tenant.yaml / catalog.yaml
+python -m app.cli index all       # build the search index (also happens automatically at startup)
+uvicorn app.main:app --reload
 ```
 
-Docker: `docker compose up --build`, then open http://localhost:8000/health.
+Then open:
 
-See `docs/DECISIONS.md` for defaults chosen along the way.
+- http://localhost:8000/t/hotel-demo: guest page for the fictional demo hotel
+- http://localhost:8000/t/clinic-demo: a second tenant (Arabic by default)
+- http://localhost:8000/static/widget-demo.html: the widget on a plain HTML page
+- http://localhost:8000/admin: admin panel. Set the password first: `python -m app.cli hash-password`, then paste the output into `.env`.
+
+**No API key yet?** Set `LLM_PROVIDER=extractive` and `EMBEDDING_PROVIDER=fake` in `.env` for an offline demo. Answers are the best-matching passage, not generated text.
+
+**Docker:** run `docker compose up --build`, then open http://localhost:8000.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `python -m app.cli new-tenant <id> --name "…"` | Scaffold `tenants/<id>/` for a new client |
+| `python -m app.cli validate [tenant]` | Validate tenant files and print a summary |
+| `python -m app.cli index <tenant\|all> [--full]` | Index knowledge files and the catalog (incremental; `--full` rebuilds) |
+| `python -m app.cli eval <tenant>` | Retrieval recall@5 / MRR on `tenants/<id>/eval/golden.yaml` |
+| `python -m app.cli search <tenant> "question"` | Show what retrieval returns for a question |
+| `python -m app.cli hash-password` | Print the `ADMIN_PASSWORD_HASH` line for `.env` |
+| `pytest` | Test suite (offline; live Gemini tests run with `RUN_LIVE=1`) |
+| `python scripts/smoke_chat.py` | Ask live questions and print first-token and total latency |
+
+## Embed on a website
+
+```html
+<script src="https://YOUR-DOMAIN/widget.js" data-tenant="hotel-demo" async></script>
+```
+
+Optional attributes:
+
+- `data-lang="ar"`
+- `data-position="left"`
+- `data-color="#16324F"`
+- `data-label="Ask us"`
+
+`window.ConciergeWidget.open()` opens the chat from your own button.
+
+## Project layout
+
+```
+app/
+  api/        HTTP routes: chat (SSE), tenants, pages, admin, health
+  core/       settings, logging, rate limiting, password/session security
+  db/         SQLAlchemy models: chat_turns, service_requests
+  llm/        providers: gemini, groq, extractive (offline), fake (tests)
+  rag/        loaders, chunker, embeddings, vector store (Chroma / numpy), BM25, hybrid retriever, indexer
+  services/   chat engine, prompting, stream filter, handoff flow, notifications, analytics, indexing jobs
+  tenants/    tenant.yaml / catalog.yaml schema, loader (hot reload), validated writer
+  web/        guest page, admin panel, widget (plain HTML/CSS/JS, no build step)
+tenants/<id>/ tenant.yaml · catalog.yaml · prompts/system.md · knowledge/ · assets/ · eval/golden.yaml
+docs/         DECISIONS · NEW_CLIENT · DEPLOY · COSTS · AVATAR_INTEGRATION
+```
+
+## Configuration
+
+Deployment settings come from environment variables or `.env`; see [`.env.example`](.env.example). Everything specific to a client lives in `tenants/<id>/`.
+
+- **Gemini:** set `GEMINI_API_KEY`. `GEMINI_THINKING_LEVEL=low` keeps the first token fast.
+- **Groq instead:** `LLM_PROVIDER=groq` and `GROQ_API_KEY=…` (embeddings still use Gemini, or `EMBEDDING_PROVIDER=local`).
+- **Debug:** `DEBUG=true` shows the sources of each answer in the chat UI.
+
+## Documentation
+
+- [docs/NEW_CLIENT.md](docs/NEW_CLIENT.md): onboard a new client in under 30 minutes
+- [docs/DEPLOY.md](docs/DEPLOY.md): deploy to Render or Railway (or any Docker host)
+- [docs/COSTS.md](docs/COSTS.md): estimated LLM and hosting cost per 1,000 conversations
+- [docs/AVATAR_INTEGRATION.md](docs/AVATAR_INTEGRATION.md): plan for a voice / talking-avatar front end
+- [docs/DECISIONS.md](docs/DECISIONS.md): every default chosen and why
+
+## Demo data
+
+`hotel-demo` ("Sahar Bay Resort & Spa") and `clinic-demo` ("Nour Family Clinic") are **fictional**. All names, prices, phone numbers and emails are invented, and the images are generated SVG illustrations.
+
+---
+
+<div dir="rtl">
+
+## ملخص بالعربية
+
+**AI Concierge** مساعد ذكي لخدمة العملاء يمكن إعادة تسميته بعلامة أي عميل، ويناسب الفنادق والعيادات والمطاعم وغيرها. يجيب الضيوف **بالعربية والإنجليزية**، بما في ذلك اللهجة المصرية والخليجية، اعتماداً على ملفات المنشأة نفسها فقط. إذا لم يجد المعلومة يقول ذلك بوضوح ويعرض التواصل مع الفريق.
+
+### أهم المزايا
+
+- **إجابات من مستندات المنشأة:** بحث هجين يجمع البحث بالكلمات والبحث الدلالي في ملفات PDF وWord وMarkdown وCSV، إضافة إلى الكتالوج.
+- **محادثة فورية:** الإجابة تظهر أثناء كتابتها، مع ذاكرة للمحادثة واقتراحات للخطوة التالية وعرض بطاقات الغرف والباقات والخدمات.
+- **تحويل الطلب إلى القسم المختص:**
+  - يجمع المساعد البيانات المطلوبة (الاسم، الهاتف، التواريخ، عدد الضيوف…) ويتأكد منها مع الضيف.
+  - يحفظ الطلب برقم مرجعي.
+  - يبلّغ القسم بالبريد الإلكتروني أو Webhook أو رابط واتساب.
+- **واجهة للجوال أولاً** تدعم الاتجاه من اليمين لليسار، و**ودجت** يُضاف لأي موقع بسطر واحد.
+- **لوحة تحكم `/admin`:**
+  - تعديل بيانات المنشأة والأقسام والكتالوج والصور.
+  - رفع الملفات وإعادة الفهرسة دون إعادة تشغيل.
+  - متابعة المحادثات والطلبات وتغيير حالتها.
+  - إحصائيات، وتحميل رمز QR.
+- **الأمان:** حماية من حقن التعليمات، وإخفاء أرقام البطاقات ورفض بيانات الدفع، وتحديد عدد الطلبات، وكلمة مرور مشفّرة للوحة التحكم.
+
+### التشغيل السريع
+
+١. انسخ `.env.example` إلى `.env` وضع فيه `GEMINI_API_KEY`.
+
+٢. ثبّت المتطلبات ثم شغّل الخادم:
+
+<div dir="ltr">
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app
+```
+
+</div>
+
+٣. افتح `http://localhost:8000/t/hotel-demo`.
+
+### إضافة عميل جديد
+
+أنشئ مجلداً للعميل بالأمر `python -m app.cli new-tenant <id>`، ثم عدّل:
+
+- `tenant.yaml`: الاسم والألوان والأقسام وقنوات التواصل.
+- `catalog.yaml`: الكتالوج.
+- `knowledge/`: ضع فيه ملفات المنشأة.
+
+بعد ذلك شغّل `python -m app.cli index <id>`. لا يحتاج ذلك أي تعديل في الكود. التفاصيل خطوة بخطوة في [docs/NEW_CLIENT.md](docs/NEW_CLIENT.md)، وطريقة النشر على Render أو Railway في [docs/DEPLOY.md](docs/DEPLOY.md).
+
+### التكلفة التقريبية
+
+لكل ١٠٠٠ محادثة: بضعة دولارات إلى نحو ٣٠ دولاراً لنموذج اللغة حسب النموذج المستخدم، والاستضافة تبدأ من نحو ٥–٨ دولارات شهرياً. التفاصيل في [docs/COSTS.md](docs/COSTS.md).
+
+</div>

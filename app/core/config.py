@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     # Paths / storage
     tenants_dir: Path = Path("tenants")
+    tenants_seed_dir: Path | None = None  # copied to TENANTS_DIR on first boot if that is empty (hosted disks)
     data_dir: Path = Path("data")
     database_url: str = "sqlite:///./data/concierge.db"
 
@@ -57,6 +58,7 @@ class Settings(BaseSettings):
 
     # Chat
     memory_turns: int = 8
+    auto_index: bool = True  # index tenants with no (or an outdated) index at startup
     max_message_chars: int = 1000
 
     # Notifications (email is skipped when SMTP_HOST is empty)

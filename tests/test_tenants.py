@@ -88,3 +88,16 @@ def test_localized_text_fallback():
     assert LocalizedText(ar="مرحبا").get("en") == "مرحبا"
     with pytest.raises(ValueError):
         LocalizedText()
+
+
+def test_new_tenant_scaffold_is_valid(tmp_path, monkeypatch):
+    from app import cli
+    from app.core.config import Settings
+    from app.tenants.loader import TenantRegistry
+
+    monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None, tenants_dir=tmp_path))
+    assert cli.main(["new-tenant", "blue-lagoon", "--name", "Blue Lagoon Hotel"]) == 0
+    t = TenantRegistry(tmp_path).get("blue-lagoon")
+    assert t.config.name.en == "Blue Lagoon Hotel" and t.catalog.items[0].department == "front-desk"
+    assert cli.main(["new-tenant", "blue-lagoon"]) == 1  # refuses to overwrite
+    assert cli.main(["new-tenant", "Bad Id"]) == 1

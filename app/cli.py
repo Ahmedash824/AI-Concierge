@@ -77,6 +77,94 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+TENANT_TEMPLATE = """# {name} — edit freely, then run: python -m app.cli validate {id}
+id: {id}
+name:
+  en: {name}
+  ar: {name}                      # TODO: Arabic name
+tagline:
+  en: TODO short tagline
+  ar: TODO
+languages: [en, ar]
+default_language: {lang}
+timezone: Africa/Cairo
+greeting:
+  en: Welcome to {name}! How can I help you today?
+  ar: أهلاً بك في {name}! كيف يمكنني مساعدتك اليوم؟
+tone: warm, concise and professional
+branding:
+  primary_color: "#1F3A5F"
+  accent_color: "#C8A15A"
+  background_color: "#FAF7F2"
+  logo: null                      # e.g. assets/logo.png
+  hero_image: null                # e.g. assets/hero.jpg
+contact:
+  phone: "+20 100 000 0000"       # TODO
+  email: hello@example.com        # TODO
+default_department: front-desk
+departments:
+  - id: front-desk
+    name: {{en: Front Desk, ar: الاستقبال}}
+    description: {{en: "General requests and questions", ar: "الطلبات والاستفسارات العامة"}}
+    keywords: [help, request, staff, مساعدة, طلب]
+    channels:
+      email: [frontdesk@example.com]   # TODO: where new requests are emailed
+      whatsapp: null                   # TODO: e.g. "201001234567"
+    required_fields: [name, phone]
+"""
+
+CATALOG_TEMPLATE = """# Products / services shown as cards and used by the assistant. Prices are "from" prices.
+categories:
+  services: {en: Services, ar: الخدمات}
+items:
+  - id: example-service
+    category: services
+    title: {en: Example service, ar: خدمة تجريبية}
+    description: {en: Replace me with a real service., ar: استبدلني بخدمة حقيقية.}
+    price_from: 100
+    currency: EGP
+    department: front-desk
+"""
+
+PROMPT_TEMPLATE = """<!-- Optional extra instructions for the assistant. Facts belong in knowledge/. -->
+- Recommend relevant services from the catalog when it helps the guest.
+"""
+
+KNOWLEDGE_TEMPLATE = """# {name} — Frequently asked questions
+
+## Opening hours
+TODO: e.g. Open daily from 9:00 AM to 10:00 PM.
+
+## Location
+TODO: address, directions, parking.
+"""
+
+
+def cmd_new_tenant(args: argparse.Namespace) -> int:
+    from app.tenants.schema import TENANT_ID_RE
+
+    settings = get_settings()
+    if not TENANT_ID_RE.match(args.id):
+        print("id must be lowercase letters, digits and dashes (e.g. blue-lagoon-hotel)")
+        return 1
+    root = settings.tenants_dir / args.id
+    if root.exists():
+        print(f"{root} already exists")
+        return 1
+    name = args.name or args.id.replace("-", " ").title()
+    for sub in ("knowledge", "prompts", "assets", "eval"):
+        (root / sub).mkdir(parents=True)
+    values = {"id": args.id, "name": name, "lang": args.lang}
+    (root / "tenant.yaml").write_text(TENANT_TEMPLATE.format(**values), encoding="utf-8")
+    (root / "catalog.yaml").write_text(CATALOG_TEMPLATE, encoding="utf-8")
+    (root / "prompts" / "system.md").write_text(PROMPT_TEMPLATE, encoding="utf-8")
+    (root / "knowledge" / "faq.en.md").write_text(KNOWLEDGE_TEMPLATE.format(**values), encoding="utf-8")
+    print(f"created {root}")
+    print("next: edit tenant.yaml + catalog.yaml, put documents in knowledge/, then:")
+    print(f"  python -m app.cli validate {args.id} && python -m app.cli index {args.id}")
+    return 0
+
+
 def cmd_hash_password(args: argparse.Namespace) -> int:
     import getpass
     import secrets
@@ -120,6 +208,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("query")
     p.add_argument("-k", type=int, default=5)
     p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("new-tenant", help="scaffold tenants/<id>/ from a template")
+    p.add_argument("id", help="url-safe id, e.g. blue-lagoon-hotel")
+    p.add_argument("--name", help='display name, e.g. "Blue Lagoon Hotel"')
+    p.add_argument("--lang", choices=["en", "ar"], default="en", help="default language")
+    p.set_defaults(func=cmd_new_tenant)
 
     p = sub.add_parser("hash-password", help="print an ADMIN_PASSWORD_HASH line for .env")
     p.add_argument("--password", help="non-interactive (avoid: ends up in shell history)")

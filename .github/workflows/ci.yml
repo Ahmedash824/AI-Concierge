@@ -34,8 +34,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t ai-concierge:ci .
-      - name: Smoke test /health
+      - name: Smoke test (health, guest page, auto-index, chat)
         run: |
-          docker run -d --name smoke -p 8000:8000 -e LLM_PROVIDER=fake -e EMBEDDING_PROVIDER=fake ai-concierge:ci
-          for i in $(seq 1 30); do curl -fsS localhost:8000/health && exit 0; sleep 1; done
+          docker run -d --name smoke -p 8000:8000 -e LLM_PROVIDER=extractive -e EMBEDDING_PROVIDER=fake ai-concierge:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && break; sleep 1; done
+          curl -fsS localhost:8000/t/hotel-demo > /dev/null
+          for i in $(seq 1 30); do
+            if curl -fsS localhost:8000/api/v1/hotel-demo/chat -H 'Content-Type: application/json' -d '{"message":"What time is check-in?","session_id":"ci-smoke-0001"}' | grep -q '3:00'; then
+              echo "chat ok"; docker stats --no-stream smoke; exit 0
+            fi
+            sleep 2
+          done
           docker logs smoke; exit 1

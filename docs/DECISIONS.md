@@ -81,3 +81,16 @@ Defaults picked without asking, so they can be revisited.
 | 47 | Stats computed on the fly from `chat_turns`/`service_requests` (no rollup tables): messages & conversations per day, answer rate, median first-token latency, top questions (normalised text), unanswered questions, requests per team. | Volumes are small (thousands/month); a rollup table is easy to add later. |
 | 48 | QR codes with **segno** (pure Python, PNG + SVG), drawn in the tenant's primary colour, pointing at `PUBLIC_BASE_URL/t/{id}`. | No Pillow / native deps. |
 | 49 | Admin UI is plain HTML/CSS/JS like the guest UI; English-only chrome with EN/AR fields side by side. Charts are hand-rolled single-series bars with hover tooltips. | No build step; Arabic content is still edited natively (RTL inputs). |
+
+## Phase 7 — Polish and deploy
+
+| # | Decision | Why |
+|---|----------|-----|
+| 50 | Tenants live on the persistent volume in hosted deploys (`TENANTS_DIR=/app/data/tenants`); the image seeds them from its bundled copy (`TENANTS_SEED_DIR`) only when that folder is empty. | Admin edits and uploads survive redeploys; Render allows one disk per service. |
+| 51 | `AUTO_INDEX=true`: at startup, any tenant with no index, or one built with a different embedder, is indexed in the background. | A fresh deploy or a model switch works with no manual CLI step. |
+| 52 | Startup fails fast with a clear message when `/app/data` isn't writable (e.g. Railway volumes owned by root → `RAILWAY_RUN_UID=0`). | The usual first-deploy pitfall becomes one obvious log line. |
+| 53 | Deploy descriptors: `render.yaml` (Blueprint: Docker, Starter plan, 1 GB disk, generated `SECRET_KEY`) and `railway.json` (Dockerfile builder, `/health` check). | One-click-ish deploys on both suggested platforms. |
+| 54 | `python -m app.cli new-tenant <id>` scaffolds a valid tenant (template validated in tests). | Onboarding starts from a working skeleton, not a copy of the demo hotel. |
+| 55 | `GEMINI_THINKING_LEVEL=low` in `.env.example`. | Thinking tokens cost money and add latency; grounded short answers don't need deep reasoning. |
+| 56 | CI Docker smoke test now checks the guest page, the startup auto-index and a real chat answer (offline `extractive` + `fake` embeddings), not just `/health`. | Catches packaging mistakes (missing files, permissions) before deploy. |
+| 57 | Cost model in `docs/COSTS.md` is derived from measured prompt sizes and expressed as tokens per conversation, with December 2026 list prices to be re-checked. | Prices change; the token model stays valid. |

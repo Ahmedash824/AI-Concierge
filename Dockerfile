@@ -7,7 +7,8 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PORT=8000
+    PORT=8000 \
+    TENANTS_SEED_DIR=/app/tenants
 WORKDIR /app
 COPY --from=builder /install /usr/local
 RUN useradd --create-home --uid 1000 app && mkdir -p /app/data && chown app:app /app/data

@@ -242,3 +242,32 @@ def test_qr_codes_and_embed(admin_client):
     assert embed["widget_snippet"] == (
         '<script src="https://concierge.example.com/widget.js" data-tenant="hotel-demo" async></script>'
     )
+
+
+def test_first_boot_seeds_tenants_and_indexes_them(workspace, fake_llm, tmp_path):
+    disk = tmp_path / "disk"
+    settings = Settings(
+        _env_file=None,
+        environment="test",
+        tenants_dir=disk / "tenants",
+        tenants_seed_dir=workspace / "tenants",
+        data_dir=disk,
+        database_url=f"sqlite:///{(tmp_path / 'boot.db').as_posix()}",
+        llm_provider="fake",
+        embedding_provider="fake",
+        vector_store="numpy",
+    )
+    with TestClient(create_app(settings, llm=fake_llm)) as c:
+        assert (disk / "tenants" / "hotel-demo" / "tenant.yaml").is_file()
+        for _ in range(200):
+            jobs = c.app.state.index_jobs
+            if jobs and all(j["status"] != "running" for j in jobs.values()):
+                break
+            time.sleep(0.05)
+        assert {j["reason"] for j in jobs.values()} == {"startup"}
+        assert jobs["hotel-demo"]["status"] == "done", jobs
+        r = c.post("/api/v1/hotel-demo/chat", json={"message": "What time is check-in?", "session_id": "boot-test-1"})
+        assert "3:00" in r.json()["answer"]
+    # second boot: nothing to do
+    with TestClient(create_app(settings, llm=fake_llm)) as c:
+        assert c.app.state.index_jobs == {}
