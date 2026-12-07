@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget test page — a plain third-party website</title>
+<style>
+  body { margin: 0; font: 16px/1.6 Georgia, serif; color: #222; background: #f4f1ea; }
+  header { background: #2b2b2b; color: #fff; padding: 18px 24px; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  .box { background: #fff; padding: 20px; border: 1px solid #ddd; margin-bottom: 18px; }
+  code { background: #eee; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<header><strong>Example Travel Blog</strong> — a plain HTML page with no knowledge of the concierge</header>
+<main>
+  <div class="box">
+    <h1>Top 5 Red Sea escapes</h1>
+    <p>This page only adds one line of HTML. The chat bubble in the corner comes from the AI Concierge server.</p>
+    <p><code>&lt;script src="/widget.js" data-tenant="hotel-demo" async&gt;&lt;/script&gt;</code></p>
+  </div>
+  <div class="box"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus.</p></div>
+</main>
+<script src="/widget.js" data-tenant="hotel-demo" data-label="Ask the concierge" async></script>
+</body>
+</html>

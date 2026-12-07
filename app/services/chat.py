@@ -138,7 +138,9 @@ class ChatEngine:
 
         if req.action and req.action.startswith("handoff"):
             dept = req.action.partition(":")[2] or None
-            flow_reply = self.handoff.start(state, tenant, dept, ui_lang)
+            # a "Request" button on a catalog card sends the item as the message: keep it as the subject
+            subject = message if dept and message else None
+            flow_reply = self.handoff.start(state, tenant, dept, ui_lang, subject=subject)
         elif self.handoff.active(state):
             flow_reply = await self.handoff.step(state, tenant, message, ui_lang, session_id)
         elif contains_sensitive(message):

@@ -20,6 +20,10 @@ def create_llm(settings: Settings) -> LLMProvider:
         from app.llm.groq import GroqProvider
 
         return GroqProvider(settings.groq_api_key or "", settings.groq_model)
+    if provider == "extractive":
+        from app.llm.extractive import ExtractiveLLM
+
+        return ExtractiveLLM()
     if provider == "fake":
         from app.llm.fake import FakeLLM
 

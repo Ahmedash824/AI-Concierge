@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3E5C4E"/><stop offset="1" stop-color="#A7C4A0"/></linearGradient>
+<radialGradient id="glow" cx="0.75" cy="0.2" r="0.6"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="560" fill="url(#g)"/><rect width="800" height="560" fill="url(#glow)"/>
+<path d="M0 490 C 200.0 450, 400.0 530, 800 480 L 800 560 L 0 560 Z" fill="#000" opacity=".12"/>
+<g transform="translate(280.0 145.0)" opacity=".92"><path fill="none" stroke="#FFF8EC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M120 210 c-60 -20 -90 -70 -80 -120 c40 10 70 40 80 90 c10 -50 40 -80 80 -90 c10 50 -20 100 -80 120 z M120 210 c-20 -40 -20 -90 0 -150 c20 60 20 110 0 150"/></g>
+<title>spa</title></svg>

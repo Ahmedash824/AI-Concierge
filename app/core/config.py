@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-LLMProviderName = Literal["gemini", "groq", "fake"]
+LLMProviderName = Literal["gemini", "groq", "extractive", "fake"]
 EmbeddingProviderName = Literal["gemini", "local", "fake"]
 
 

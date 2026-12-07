@@ -55,3 +55,16 @@ Defaults picked without asking, so they can be revisited.
 | 31 | Notifications run in the background after the guest gets the reference; email (SMTP, optional) and webhook (JSON, `X-Concierge-Signature: sha256=HMAC(SECRET_KEY, body)`) are independent; results are stored on the request. WhatsApp uses a `wa.me` link with a prefilled summary returned to the guest. | Slow SMTP/webhooks never delay the reply; one failing channel doesn't block the other. |
 | 32 | If the LLM key is missing, the app still starts (health OK, chat replies "not configured"). | A misconfigured deploy should be visible, not crash-looping. |
 | 33 | Rate limit: in-memory sliding window per IP and per session (`RATE_LIMIT_PER_MINUTE`, default 20). | Enough for one worker; swap for Redis when scaling out. |
+
+## Phase 5 — Guest UI and widget
+
+| # | Decision | Why |
+|---|----------|-----|
+| 34 | Hand-written CSS with custom properties (no Tailwind/CDN build); fonts from Google Fonts with system fallbacks (Cormorant Garamond + Inter for Latin, Tajawal for Arabic). | Full control of the polished look, ~20 KB, works offline apart from fonts. |
+| 35 | Server injects tenant config + catalog into the page as script-safe JSON (`<`, `>`, `&` escaped). | One request to first paint; no XSS through tenant text. |
+| 36 | RTL via `dir` + CSS logical properties; language toggle re-renders in place and is remembered per tenant. Prices use `Intl.NumberFormat` (`ar-EG` digits in Arabic). | |
+| 37 | Widget = `widget.js` that injects a bubble in a Shadow DOM and opens `/t/{tenant}?embed=1` in an iframe; close via `postMessage` (origin-checked). | Host-page CSS can't break the chat and vice versa; one-line install. |
+| 38 | Demo images are local illustrated SVGs (`scripts/build_demo_assets.py`); tenant assets are served with `Content-Security-Policy: default-src 'none'` + `nosniff`. | No third-party image dependency; uploaded SVGs can't run scripts. |
+| 39 | `LLM_PROVIDER=extractive` offline mode answers with the best retrieved passage and detects booking intent from department keywords. | Key-less demos and UI screenshots; not for production. |
+| 40 | `window.Concierge.{open, close, send, language}` is exposed on the guest page. | Hook for the future voice/avatar layer. |
+| 41 | "Request" on a catalog card starts the department handoff directly with the item as the request subject. | One tap from browsing to a staff request. |

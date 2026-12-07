@@ -18,7 +18,7 @@ branding:
   accent_color: "#C9A45C"
   background_color: "#FBF8F3"
   logo: null
-  hero_image: https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=70
+  hero_image: assets/hero.svg
 default_department: front-desk
 contact:
   phone: "+20 100 000 0000"

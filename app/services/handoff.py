@@ -83,6 +83,7 @@ T = {
         "en": "Hello, this is about my request {ref}:\n{summary}",
         "ar": "مرحباً، بخصوص طلبي رقم {ref}:\n{summary}",
     },
+    "subject": {"en": "Request", "ar": "الطلب"},
     "btn_confirm": {"en": "Confirm", "ar": "تأكيد"},
     "btn_edit": {"en": "Edit", "ar": "تعديل"},
     "btn_cancel": {"en": "Cancel", "ar": "إلغاء"},
@@ -175,7 +176,7 @@ class HandoffFlow:
         return None
 
     def _summary(self, st: dict[str, Any], dept: Department, lang: str) -> str:
-        lines = []
+        lines = [f"• {_t('subject', lang)}: {st['subject']}"] if st.get("subject") else []
         for name in self._fields_for(dept):
             value = st["fields"].get(name)
             if value:
@@ -187,6 +188,7 @@ class HandoffFlow:
             "status": status,
             "department": {"id": dept.id, "name": dept.name.get(lang)},
             "fields": dict(st["fields"]),
+            "subject": st.get("subject"),
             "missing": [n for n in self._fields_for(dept) if n not in st["fields"] and n != "notes"],
             **extra,
         }
@@ -261,7 +263,14 @@ class HandoffFlow:
 
     # --- public API --------------------------------------------------------------------------------
     def start(
-        self, state: SessionState, tenant: Tenant, dept_id: str | None, lang: str, *, intro: bool = True
+        self,
+        state: SessionState,
+        tenant: Tenant,
+        dept_id: str | None,
+        lang: str,
+        *,
+        intro: bool = True,
+        subject: str | None = None,
     ) -> FlowReply | None:
         dept = tenant.config.department(dept_id or "") or tenant.config.department(
             tenant.config.default_department or ""
@@ -271,6 +280,8 @@ class HandoffFlow:
         if dept is None:
             return None
         st = {"dept": dept.id, "stage": "collecting", "fields": {}, "notes_done": False, "asked": None}
+        if subject:
+            st["subject"] = subject.strip()[:200]
         state.data[STATE_KEY] = st
         return self._ask(st, dept, lang, prefix=_t("start", lang, dept=dept.name.get(lang)) if intro else "")
 
