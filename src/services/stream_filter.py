@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from services.prompting import META_MARKER
+from services.prompts import META_MARKER
 
 _CITATION = re.compile(r"\s?\[(?:(?:id|source)\s*[:=]\s*)?c\d+(?:\s*[,;،]\s*(?:(?:id|source)\s*[:=]\s*)?c\d+)*\]")
 _ID = re.compile(r"c\d+")

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from evaluation.dataset import EvalCase, load_golden, normalize_for_match
-from rag.retriever import HybridRetriever
+from services.retrieval_service import HybridRetriever
 
 __all__ = ["EvalCase", "EvalReport", "EvalResult", "evaluate", "load_golden"]
 

@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from core.config import get_settings  # noqa: E402
 from main import create_app  # noqa: E402
-from services.chat import ChatRequest  # noqa: E402
+from services.chat_service import ChatRequest  # noqa: E402
 
 QUESTIONS = [
     "What time is check-in?",

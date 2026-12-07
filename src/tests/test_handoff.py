@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from main import create_app
 from models.db_schemas import ServiceRequest
 from services.fields import FieldError, contains_sensitive, v_date, v_phone, v_time
-from services.notify import Notifier, sign
+from services.notify_service import Notifier, sign
 from tests.conftest import WEBHOOK_URL
 
 
@@ -44,7 +44,7 @@ def wired(settings, fake_llm, monkeypatch):
     settings.SMTP_HOST = "smtp.test"
     settings.SECRET_KEY = "test-secret"
     FakeSMTP.sent = []
-    monkeypatch.setattr("services.notify.smtplib.SMTP", FakeSMTP)
+    monkeypatch.setattr("services.notify_service.smtplib.SMTP", FakeSMTP)
     hooks: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:

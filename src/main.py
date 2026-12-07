@@ -21,12 +21,12 @@ from core.logging import configure_logging
 from core.ratelimit import RateLimiter
 from models.database import Database
 from models.TenantModel import TenantError, TenantRegistry
-from rag.manager import IndexManager
-from services.chat import ChatEngine
-from services.handoff import HandoffFlow
-from services.indexing import auto_index
-from services.memory import SessionStore
-from services.notify import Notifier
+from services.chat_service import ChatEngine
+from services.handoff_service import HandoffFlow
+from services.index_service import IndexManager
+from services.indexing_jobs import auto_index
+from services.memory_service import SessionStore
+from services.notify_service import Notifier
 from stores.llm.LLMInterface import LLMInterface
 from stores.llm.LLMProviderFactory import LLMProviderFactory
 

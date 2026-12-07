@@ -9,8 +9,8 @@ from core.config import Settings
 from evaluation.run import evaluate, load_golden
 from ingestion.indexer import Indexer, read_chunks
 from models.TenantModel import TenantRegistry
-from rag.manager import IndexManager, IndexNotReady
-from rag.retriever import HybridRetriever, rrf_fuse
+from services.index_service import IndexManager, IndexNotReady
+from services.retrieval_service import HybridRetriever, rrf_fuse
 from stores.embeddings.providers.HashingEmbedder import HashingEmbedder
 from stores.vectordb.providers.NumpyDBProvider import NumpyDBProvider
 

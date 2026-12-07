@@ -36,7 +36,7 @@ def _registry() -> TenantRegistry:
 
 
 def _manager():  # noqa: ANN202
-    from rag.manager import IndexManager
+    from services.index_service import IndexManager
 
     settings = get_settings()
     return IndexManager(settings, TenantRegistry(settings.TENANTS_DIR))

@@ -29,8 +29,8 @@ from services.fields import (
     field_spec,
     parse_date,
 )
-from services.memory import SessionState
-from services.notify import DeliveryResult, Notification, Notifier, whatsapp_link
+from services.memory_service import SessionState
+from services.notify_service import DeliveryResult, Notification, Notifier, whatsapp_link
 from stores.llm.LLMInterface import LLMInterface, Message
 
 log = logging.getLogger(__name__)

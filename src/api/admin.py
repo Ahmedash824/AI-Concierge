@@ -22,8 +22,8 @@ from models.enums.ResponseEnums import ResponseSignal
 from models.ServiceRequestModel import ServiceRequestModel
 from models.TenantFilesModel import knowledge_path, list_knowledge, safe_filename, save_catalog, save_config
 from models.TenantModel import Tenant, TenantError, TenantInvalid, TenantNotFound
-from services import analytics
-from services.indexing import start_reindex
+from services import analytics_service as analytics
+from services.indexing_jobs import start_reindex
 
 log = logging.getLogger(__name__)
 COOKIE = "concierge_admin"

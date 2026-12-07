@@ -20,11 +20,11 @@ from models.ChatTurnModel import ChatTurnModel
 from models.database import Database
 from models.db_schemas.chunk import RetrievedChunk
 from models.TenantModel import Tenant
-from rag.manager import IndexManager, IndexNotReady
 from services.fields import SENSITIVE_REPLY, contains_sensitive, mask_sensitive
-from services.handoff import Action, FlowReply, HandoffFlow
-from services.memory import SessionState, SessionStore
-from services.prompting import context_block, system_prompt, user_turn
+from services.handoff_service import Action, FlowReply, HandoffFlow
+from services.index_service import IndexManager, IndexNotReady
+from services.memory_service import SessionState, SessionStore
+from services.prompts import context_block, system_prompt, user_turn
 from services.stream_filter import StreamFilter, strip_citations
 from stores.llm.LLMInterface import LLMError, LLMInterface, Message, Usage
 

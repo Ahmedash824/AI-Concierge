@@ -12,7 +12,7 @@ import pytest
 
 from core.config import Settings
 from main import create_app
-from services.chat import ChatRequest
+from services.chat_service import ChatRequest
 
 settings = Settings()
 pytestmark = pytest.mark.skipif(

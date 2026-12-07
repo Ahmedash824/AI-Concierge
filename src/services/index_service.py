@@ -11,7 +11,7 @@ from typing import Any
 from core.config import Settings
 from ingestion.indexer import MANIFEST, Indexer, IndexReport, index_dir, read_manifest
 from models.TenantModel import TenantRegistry
-from rag.retriever import HybridRetriever, RetrievalConfig
+from services.retrieval_service import HybridRetriever, RetrievalConfig
 from stores.embeddings.EmbeddingInterface import EmbeddingInterface
 from stores.embeddings.EmbeddingProviderFactory import EmbeddingProviderFactory
 from stores.vectordb.VectorDBInterface import VectorDBInterface

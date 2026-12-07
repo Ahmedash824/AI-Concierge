@@ -12,7 +12,7 @@ from api.deps import get_tenant
 from core.ratelimit import RateLimiter
 from models.enums.ResponseEnums import ResponseSignal
 from models.TenantModel import Tenant
-from services.chat import ChatEngine, ChatRequest
+from services.chat_service import ChatEngine, ChatRequest
 
 router = APIRouter(prefix="/api/v1", tags=["chat"])
 
