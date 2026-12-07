@@ -25,11 +25,11 @@ def health(
     db_ok = db.ping()
     return {
         "status": "ok" if db_ok and not tenants_bad else "degraded",
-        "version": settings.version,
+        "version": settings.VERSION,
         "database": "ok" if db_ok else "error",
-        "llm_provider": settings.llm_provider,
+        "llm_provider": settings.LLM_PROVIDER,
         "llm_model": getattr(request.app.state.llm, "model", None),
-        "embedding_provider": settings.embedding_provider,
+        "embedding_provider": settings.EMBEDDING_PROVIDER,
         "tenants": tenants_ok,
         "tenant_errors": tenants_bad,
     }

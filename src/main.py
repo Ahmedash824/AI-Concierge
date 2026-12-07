@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 
 def seed_tenants(settings: Settings) -> None:
     """On a fresh persistent disk, start from the tenants bundled in the image (admin edits then persist)."""
-    seed, target = settings.tenants_seed_dir, settings.tenants_dir
+    seed, target = settings.TENANTS_SEED_DIR, settings.TENANTS_DIR
     if not seed or not seed.is_dir() or seed.resolve() == target.resolve():
         return
     if target.is_dir() and any(target.iterdir()):
@@ -46,27 +46,27 @@ def seed_tenants(settings: Settings) -> None:
 
 def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = None) -> FastAPI:
     settings = settings or get_settings()
-    configure_logging(settings.log_level)
+    configure_logging(settings.LOG_LEVEL)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
-            settings.data_dir.mkdir(parents=True, exist_ok=True)
-            (settings.data_dir / ".write-test").touch()
+            settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
+            (settings.DATA_DIR / ".write-test").touch()
             seed_tenants(settings)
         except PermissionError as exc:
             raise RuntimeError(
-                f"{settings.data_dir} is not writable by this user ({exc}). On Railway set RAILWAY_RUN_UID=0; "
+                f"{settings.DATA_DIR} is not writable by this user ({exc}). On Railway set RAILWAY_RUN_UID=0; "
                 "elsewhere make the volume writable by uid 1000. See docs/DEPLOY.md."
             ) from exc
         app.state.db.create_all()
         loaded = app.state.registry.load_all()
         log.info("tenants available: %s", ", ".join(loaded) or "(none)")
-        if settings.auto_index:
+        if settings.AUTO_INDEX:
             ok = [tid for tid, t in loaded.items() if not isinstance(t, TenantError)]
             if started := auto_index(app.state, ok):
                 log.info("indexing in the background: %s", ", ".join(started))
-        if settings.admin_password_hash and settings.secret_key == "change-me":
+        if settings.ADMIN_PASSWORD_HASH and settings.SECRET_KEY == "change-me":
             log.warning("SECRET_KEY is the default value: set a random SECRET_KEY before exposing /admin")
         yield
         for task in list(app.state.background):
@@ -74,9 +74,9 @@ def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = No
         await app.state.notifier.wait_idle()
         app.state.db.engine.dispose()
 
-    app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
-    db = Database(settings.database_url)
-    registry = TenantRegistry(settings.tenants_dir)
+    app = FastAPI(title=settings.APP_NAME, version=settings.VERSION, lifespan=lifespan)
+    db = Database(settings.DATABASE_URL)
+    registry = TenantRegistry(settings.TENANTS_DIR)
     llm = llm or create_llm(settings)
     indexes = IndexManager(settings, registry)
     notifier = Notifier(settings)
@@ -87,10 +87,10 @@ def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = No
     app.state.llm = llm
     app.state.indexes = indexes
     app.state.notifier = notifier
-    app.state.sessions = SessionStore(max_turns=settings.memory_turns)
+    app.state.sessions = SessionStore(max_turns=settings.MEMORY_TURNS)
     app.state.handoff = HandoffFlow(llm, notifier, db)
     app.state.engine = ChatEngine(llm, indexes, app.state.sessions, app.state.handoff, db, settings)
-    app.state.rate_limiter = RateLimiter(settings.rate_limit_per_minute)
+    app.state.rate_limiter = RateLimiter(settings.RATE_LIMIT_PER_MINUTE)
     app.state.logger = log
     app.state.index_jobs = {}
     app.state.login_limiter = RateLimiter(limit=8, window_seconds=300)
@@ -98,7 +98,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = No
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=settings.CORS_ORIGINS,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )

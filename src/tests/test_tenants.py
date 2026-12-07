@@ -95,7 +95,7 @@ def test_new_tenant_scaffold_is_valid(tmp_path, monkeypatch):
     from core.config import Settings
     from tenants.loader import TenantRegistry
 
-    monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None, tenants_dir=tmp_path))
+    monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None, TENANTS_DIR=tmp_path))
     assert cli.main(["new-tenant", "blue-lagoon", "--name", "Blue Lagoon Hotel"]) == 0
     t = TenantRegistry(tmp_path).get("blue-lagoon")
     assert t.config.name.en == "Blue Lagoon Hotel" and t.catalog.items[0].department == "front-desk"

@@ -44,15 +44,15 @@ def workspace(tmp_path_factory) -> Path:
 def settings(workspace: Path, tmp_path: Path) -> Settings:
     return Settings(
         _env_file=None,
-        environment="test",
-        tenants_dir=workspace / "tenants",
-        data_dir=workspace / "data",
-        database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
-        llm_provider="fake",
-        embedding_provider="fake",
-        vector_store="numpy",
-        rate_limit_per_minute=1000,
-        smtp_host=None,
+        ENVIRONMENT="test",
+        TENANTS_DIR=workspace / "tenants",
+        DATA_DIR=workspace / "data",
+        DATABASE_URL=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
+        LLM_PROVIDER="fake",
+        EMBEDDING_PROVIDER="fake",
+        VECTOR_STORE="numpy",
+        RATE_LIMIT_PER_MINUTE=1000,
+        SMTP_HOST=None,
     )
 
 

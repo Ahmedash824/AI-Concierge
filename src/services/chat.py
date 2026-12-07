@@ -119,7 +119,7 @@ class ChatEngine:
         tenant = req.tenant
         session_id = req.session_id or uuid.uuid4().hex
         state = self.sessions.get(tenant.id, session_id)
-        message = req.message.strip()[: self.settings.max_message_chars]
+        message = req.message.strip()[: self.settings.MAX_MESSAGE_CHARS]
         lang = resolve_language(message, state, req.ui_language) if message else (req.ui_language or "en")
         state.language = lang if lang in ("ar", "en") else state.language
         ui_lang = lang if lang in ("ar", "en") else (state.language or tenant.config.default_language)
@@ -162,8 +162,8 @@ class ChatEngine:
                 async for chunk in self.llm.stream(
                     messages,
                     system=system_prompt(tenant, lang),
-                    temperature=self.settings.llm_temperature,
-                    max_tokens=self.settings.llm_max_tokens,
+                    temperature=self.settings.LLM_TEMPERATURE,
+                    max_tokens=self.settings.LLM_MAX_TOKENS,
                 ):
                     if chunk.usage:
                         usage = chunk.usage

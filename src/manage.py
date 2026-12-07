@@ -32,14 +32,14 @@ with contextlib.suppress(Exception):  # print Arabic safely on any console
 
 
 def _registry() -> TenantRegistry:
-    return TenantRegistry(get_settings().tenants_dir)
+    return TenantRegistry(get_settings().TENANTS_DIR)
 
 
 def _manager():  # noqa: ANN202
     from rag.manager import IndexManager
 
     settings = get_settings()
-    return IndexManager(settings, TenantRegistry(settings.tenants_dir))
+    return IndexManager(settings, TenantRegistry(settings.TENANTS_DIR))
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -184,7 +184,7 @@ def cmd_new_tenant(args: argparse.Namespace) -> int:
     if not TENANT_ID_RE.match(args.id):
         print("id must be lowercase letters, digits and dashes (e.g. blue-lagoon-hotel)")
         return 1
-    root = settings.tenants_dir / args.id
+    root = settings.TENANTS_DIR / args.id
     if root.exists():
         print(f"{root} already exists")
         return 1
@@ -265,7 +265,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    configure_logging(get_settings().log_level)
+    configure_logging(get_settings().LOG_LEVEL)
     args = build_parser().parse_args(argv)
     return args.func(args)
 

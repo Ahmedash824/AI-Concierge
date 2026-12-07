@@ -41,17 +41,17 @@ def admin_ws(workspace, tmp_path):
 def admin_client(admin_ws, fake_llm, tmp_path):
     settings = Settings(
         _env_file=None,
-        environment="test",
-        tenants_dir=admin_ws / "tenants",
-        data_dir=admin_ws / "data",
-        database_url=f"sqlite:///{(tmp_path / 'admin.db').as_posix()}",
-        llm_provider="fake",
-        embedding_provider="fake",
-        vector_store="numpy",
-        rate_limit_per_minute=1000,
-        admin_password_hash=hash_password(PASSWORD),
-        secret_key="test-secret",
-        public_base_url="https://concierge.example.com",
+        ENVIRONMENT="test",
+        TENANTS_DIR=admin_ws / "tenants",
+        DATA_DIR=admin_ws / "data",
+        DATABASE_URL=f"sqlite:///{(tmp_path / 'admin.db').as_posix()}",
+        LLM_PROVIDER="fake",
+        EMBEDDING_PROVIDER="fake",
+        VECTOR_STORE="numpy",
+        RATE_LIMIT_PER_MINUTE=1000,
+        ADMIN_PASSWORD_HASH=hash_password(PASSWORD),
+        SECRET_KEY="test-secret",
+        PUBLIC_BASE_URL="https://concierge.example.com",
     )
     with TestClient(create_app(settings, llm=fake_llm)) as c:
         yield c
@@ -248,14 +248,14 @@ def test_first_boot_seeds_tenants_and_indexes_them(workspace, fake_llm, tmp_path
     disk = tmp_path / "disk"
     settings = Settings(
         _env_file=None,
-        environment="test",
-        tenants_dir=disk / "tenants",
-        tenants_seed_dir=workspace / "tenants",
-        data_dir=disk,
-        database_url=f"sqlite:///{(tmp_path / 'boot.db').as_posix()}",
-        llm_provider="fake",
-        embedding_provider="fake",
-        vector_store="numpy",
+        ENVIRONMENT="test",
+        TENANTS_DIR=disk / "tenants",
+        TENANTS_SEED_DIR=workspace / "tenants",
+        DATA_DIR=disk,
+        DATABASE_URL=f"sqlite:///{(tmp_path / 'boot.db').as_posix()}",
+        LLM_PROVIDER="fake",
+        EMBEDDING_PROVIDER="fake",
+        VECTOR_STORE="numpy",
     )
     with TestClient(create_app(settings, llm=fake_llm)) as c:
         assert (disk / "tenants" / "hotel-demo" / "tenant.yaml").is_file()

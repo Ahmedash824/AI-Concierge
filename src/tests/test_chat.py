@@ -81,7 +81,7 @@ def test_card_numbers_are_refused_and_masked(client, app):
 
 
 def test_rate_limit(settings, fake_llm):
-    settings.rate_limit_per_minute = 2
+    settings.RATE_LIMIT_PER_MINUTE = 2
     with TestClient(create_app(settings, llm=fake_llm)) as c:
         codes = [c.post("/api/v1/hotel-demo/chat", json={"message": "hi"}).status_code for _ in range(3)]
     assert codes == [200, 200, 429]

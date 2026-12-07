@@ -54,16 +54,16 @@ class IndexManager:
         with self._guard:
             if tenant_id not in self._stores:
                 self._stores[tenant_id] = open_vector_store(
-                    self.settings.vector_store, self.settings.data_dir, tenant_id
+                    self.settings.VECTOR_STORE, self.settings.DATA_DIR, tenant_id
                 )
             return self._stores[tenant_id]
 
     def _retrieval_config(self) -> RetrievalConfig:
         s = self.settings
-        return RetrievalConfig(s.retrieval_top_k, s.retrieval_candidates, s.bm25_weight, s.vector_weight, s.rrf_k)
+        return RetrievalConfig(s.RETRIEVAL_TOP_K, s.RETRIEVAL_CANDIDATES, s.BM25_WEIGHT, s.VECTOR_WEIGHT, s.RRF_K)
 
     def retriever(self, tenant_id: str) -> HybridRetriever:
-        directory = index_dir(self.settings.data_dir, tenant_id)
+        directory = index_dir(self.settings.DATA_DIR, tenant_id)
         manifest = directory / MANIFEST
         if not manifest.is_file():
             raise IndexNotReady(f"tenant {tenant_id!r} has not been indexed yet")
@@ -90,15 +90,15 @@ class IndexManager:
                 tenant,
                 embedder,
                 self.store(tenant_id),
-                self.settings.data_dir,
-                chunk_size=self.settings.chunk_size,
-                chunk_overlap=self.settings.chunk_overlap,
+                self.settings.DATA_DIR,
+                chunk_size=self.settings.CHUNK_SIZE,
+                chunk_overlap=self.settings.CHUNK_OVERLAP,
             ).run(full=full)
             self._retrievers.pop(tenant_id, None)
             return report
 
     def status(self, tenant_id: str) -> dict[str, Any]:
-        manifest = read_manifest(index_dir(self.settings.data_dir, tenant_id))
+        manifest = read_manifest(index_dir(self.settings.DATA_DIR, tenant_id))
         if not manifest:
             return {"indexed": False}
         files = manifest.get("files", {})

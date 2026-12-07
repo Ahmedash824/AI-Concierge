@@ -32,84 +32,84 @@ EmbeddingProviderName = Literal["gemini", "local", "fake"]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(ENV_FILE), env_file_encoding="utf-8", extra="ignore")
 
-    app_name: str = "AI Concierge"
-    version: str = "0.1.0"
-    environment: Literal["dev", "test", "prod"] = "dev"
-    debug: bool = False
-    log_level: str = "INFO"
+    APP_NAME: str = "AI Concierge"
+    VERSION: str = "0.1.0"
+    ENVIRONMENT: Literal["dev", "test", "prod"] = "dev"
+    DEBUG: bool = False
+    LOG_LEVEL: str = "INFO"
 
     # Paths / storage
-    tenants_dir: Path = Path("tenants")
-    tenants_seed_dir: Path | None = None  # copied to TENANTS_DIR on first boot if that is empty (hosted disks)
-    data_dir: Path = Path("data")
-    database_url: str = "sqlite:///./data/concierge.db"
+    TENANTS_DIR: Path = Path("tenants")
+    TENANTS_SEED_DIR: Path | None = None  # copied to TENANTS_DIR on first boot if that is empty (hosted disks)
+    DATA_DIR: Path = Path("data")
+    DATABASE_URL: str = "sqlite:///./data/concierge.db"
 
     # LLM
-    llm_provider: LLMProviderName = "gemini"
-    llm_temperature: float = 0.2
-    llm_max_tokens: int = 700
-    gemini_api_key: str | None = None
-    gemini_model: str = "gemini-3.6-flash"
+    LLM_PROVIDER: LLMProviderName = "gemini"
+    LLM_TEMPERATURE: float = 0.2
+    LLM_MAX_TOKENS: int = 700
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-3.6-flash"
     # Optional latency knobs; left unset so the model default applies. Gemini 3.x uses a
     # level ("minimal"/"low"/...), Gemini 2.5 uses a token budget (0 disables thinking).
-    gemini_thinking_level: str | None = None
-    gemini_thinking_budget: int | None = None
-    groq_api_key: str | None = None
-    groq_model: str = "openai/gpt-oss-120b"
+    GEMINI_THINKING_LEVEL: str | None = None
+    GEMINI_THINKING_BUDGET: int | None = None
+    GROQ_API_KEY: str | None = None
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
 
     # Embeddings
-    embedding_provider: EmbeddingProviderName = "gemini"
-    gemini_embedding_model: str = "gemini-embedding-001"
-    embedding_dimensions: int = 768
-    local_embedding_model: str = "intfloat/multilingual-e5-base"
+    EMBEDDING_PROVIDER: EmbeddingProviderName = "gemini"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_DIMENSIONS: int = 768
+    LOCAL_EMBEDDING_MODEL: str = "intfloat/multilingual-e5-base"
 
     # Indexing / retrieval
-    vector_store: Literal["auto", "chroma", "numpy"] = "auto"  # auto = chroma if installed
-    chunk_size: int = 900
-    chunk_overlap: int = 150
-    retrieval_top_k: int = 5
-    retrieval_candidates: int = 20
-    bm25_weight: float = 1.0
-    vector_weight: float = 1.0
-    rrf_k: int = 60
+    VECTOR_STORE: Literal["auto", "chroma", "numpy"] = "auto"  # auto = chroma if installed
+    CHUNK_SIZE: int = 900
+    CHUNK_OVERLAP: int = 150
+    RETRIEVAL_TOP_K: int = 5
+    RETRIEVAL_CANDIDATES: int = 20
+    BM25_WEIGHT: float = 1.0
+    VECTOR_WEIGHT: float = 1.0
+    RRF_K: int = 60
 
     # Chat
-    memory_turns: int = 8
-    auto_index: bool = True  # index tenants with no (or an outdated) index at startup
-    max_message_chars: int = 1000
+    MEMORY_TURNS: int = 8
+    AUTO_INDEX: bool = True  # index tenants with no (or an outdated) index at startup
+    MAX_MESSAGE_CHARS: int = 1000
 
     # Notifications (email is skipped when SMTP_HOST is empty)
-    smtp_host: str | None = None
-    smtp_port: int = 587
-    smtp_user: str | None = None
-    smtp_password: str | None = None
-    smtp_from: str | None = None
-    smtp_starttls: bool = True
-    webhook_timeout_seconds: float = 8.0
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = 587
+    SMTP_USER: str | None = None
+    SMTP_PASSWORD: str | None = None
+    SMTP_FROM: str | None = None
+    SMTP_STARTTLS: bool = True
+    WEBHOOK_TIMEOUT_SECONDS: float = 8.0
 
     # Web / security
-    public_base_url: str | None = None  # e.g. https://concierge.example.com (for QR codes / widget)
-    cors_origins: list[str] = ["*"]
-    admin_password_hash: str | None = None
-    secret_key: str = "change-me"
-    rate_limit_per_minute: int = 20
+    PUBLIC_BASE_URL: str | None = None  # e.g. https://concierge.example.com (for QR codes / widget)
+    CORS_ORIGINS: list[str] = ["*"]
+    ADMIN_PASSWORD_HASH: str | None = None
+    SECRET_KEY: str = "change-me"
+    RATE_LIMIT_PER_MINUTE: int = 20
 
     @model_validator(mode="after")
     def _resolve_paths(self) -> Settings:
-        self.tenants_dir = resolve_path(self.tenants_dir)
-        self.data_dir = resolve_path(self.data_dir)
-        if self.tenants_seed_dir is not None:
-            self.tenants_seed_dir = resolve_path(self.tenants_seed_dir)
+        self.TENANTS_DIR = resolve_path(self.TENANTS_DIR)
+        self.DATA_DIR = resolve_path(self.DATA_DIR)
+        if self.TENANTS_SEED_DIR is not None:
+            self.TENANTS_SEED_DIR = resolve_path(self.TENANTS_SEED_DIR)
         prefix = "sqlite:///"
-        if self.database_url.startswith(prefix) and not self.database_url.startswith(prefix + "/"):
-            target = self.database_url[len(prefix) :]
+        if self.DATABASE_URL.startswith(prefix) and not self.DATABASE_URL.startswith(prefix + "/"):
+            target = self.DATABASE_URL[len(prefix) :]
             if target != ":memory:" and not Path(target).is_absolute():
-                self.database_url = prefix + resolve_path(target).as_posix()
+                self.DATABASE_URL = prefix + resolve_path(target).as_posix()
         return self
 
     @property
     def is_sqlite(self) -> bool:
-        return self.database_url.startswith("sqlite")
+        return self.DATABASE_URL.startswith("sqlite")
 
 
 @lru_cache

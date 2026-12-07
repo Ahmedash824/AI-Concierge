@@ -16,7 +16,7 @@ from services.chat import ChatRequest
 
 settings = Settings()
 pytestmark = pytest.mark.skipif(
-    os.getenv("RUN_LIVE") != "1" or not (settings.gemini_api_key or settings.groq_api_key),
+    os.getenv("RUN_LIVE") != "1" or not (settings.GEMINI_API_KEY or settings.GROQ_API_KEY),
     reason="live test: set RUN_LIVE=1 and an API key",
 )
 

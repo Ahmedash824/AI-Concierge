@@ -41,8 +41,8 @@ class FakeSMTP:
 
 @pytest.fixture
 def wired(settings, fake_llm, monkeypatch):
-    settings.smtp_host = "smtp.test"
-    settings.secret_key = "test-secret"
+    settings.SMTP_HOST = "smtp.test"
+    settings.SECRET_KEY = "test-secret"
     FakeSMTP.sent = []
     monkeypatch.setattr("services.notify.smtplib.SMTP", FakeSMTP)
     hooks: list[httpx.Request] = []

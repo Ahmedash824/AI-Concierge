@@ -70,18 +70,18 @@ class Notifier:
         s = self.settings
         msg = EmailMessage()
         msg["Subject"] = f"[{n.tenant.name.get('en')}] New request {n.reference} — {n.department.name.get('en')}"
-        msg["From"] = s.smtp_from or s.smtp_user or "concierge@localhost"
+        msg["From"] = s.SMTP_FROM or s.SMTP_USER or "concierge@localhost"
         msg["To"] = ", ".join(n.department.channels.email)
         msg.set_content(f"{n.summary}\n\nReference: {n.reference}\nCreated: {n.created_at}\n")
-        with smtplib.SMTP(s.smtp_host or "", s.smtp_port, timeout=15) as smtp:
-            if s.smtp_starttls:
+        with smtplib.SMTP(s.SMTP_HOST or "", s.SMTP_PORT, timeout=15) as smtp:
+            if s.SMTP_STARTTLS:
                 smtp.starttls()
-            if s.smtp_user and s.smtp_password:
-                smtp.login(s.smtp_user, s.smtp_password)
+            if s.SMTP_USER and s.SMTP_PASSWORD:
+                smtp.login(s.SMTP_USER, s.SMTP_PASSWORD)
             smtp.send_message(msg)
 
     async def send_email(self, n: Notification) -> bool:
-        if not (self.settings.smtp_host and n.department.channels.email):
+        if not (self.settings.SMTP_HOST and n.department.channels.email):
             return False
         await asyncio.to_thread(self._send_email_sync, n)
         return True
@@ -91,8 +91,8 @@ class Notifier:
         if not url:
             return False
         body = json.dumps(n.payload(), ensure_ascii=False).encode()
-        headers = {"Content-Type": "application/json", "X-Concierge-Signature": sign(body, self.settings.secret_key)}
-        client = self._http or httpx.AsyncClient(timeout=self.settings.webhook_timeout_seconds)
+        headers = {"Content-Type": "application/json", "X-Concierge-Signature": sign(body, self.settings.SECRET_KEY)}
+        client = self._http or httpx.AsyncClient(timeout=self.settings.WEBHOOK_TIMEOUT_SECONDS)
         try:
             resp = await client.post(str(url), content=body, headers=headers)
             resp.raise_for_status()

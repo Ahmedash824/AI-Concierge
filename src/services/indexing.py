@@ -44,7 +44,7 @@ def start_reindex(state: Any, tenant_id: str, *, full: bool = False, reason: str
 
 def needs_index(state: Any, tenant_id: str) -> bool:
     """True if a tenant has no index yet, or it was built with a different embedder than the current one."""
-    manifest = read_manifest(index_dir(state.settings.data_dir, tenant_id))
+    manifest = read_manifest(index_dir(state.settings.DATA_DIR, tenant_id))
     if not manifest:
         return True
     embedder = state.indexes.embedder

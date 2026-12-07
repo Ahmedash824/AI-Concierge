@@ -40,16 +40,16 @@ def _settings(request: Request):  # noqa: ANN202
 
 
 def _check_enabled(s) -> None:  # noqa: ANN001
-    if not s.admin_password_hash:
+    if not s.ADMIN_PASSWORD_HASH:
         raise HTTPException(503, "admin disabled: set ADMIN_PASSWORD_HASH (python src/manage.py hash-password)")
-    if s.environment == "prod" and s.secret_key in ("", "change-me"):
+    if s.ENVIRONMENT == "prod" and s.SECRET_KEY in ("", "change-me"):
         raise HTTPException(503, "admin disabled: set a random SECRET_KEY")
 
 
 def require_admin(request: Request) -> None:
     s = _settings(request)
     _check_enabled(s)
-    if not verify_token(request.cookies.get(COOKIE), s.secret_key, password_hash=s.admin_password_hash):
+    if not verify_token(request.cookies.get(COOKIE), s.SECRET_KEY, password_hash=s.ADMIN_PASSWORD_HASH):
         raise HTTPException(401, "login required")
     if request.method not in ("GET", "HEAD") and request.headers.get(CSRF_HEADER) != "1":
         raise HTTPException(403, "missing admin header")
@@ -70,12 +70,12 @@ def login(body: LoginIn, request: Request, response: Response) -> dict:
     key = f"login:{request.client.host if request.client else 'unknown'}"
     if limiter.blocked(key) is not None:
         raise HTTPException(429, "too many failed attempts, try again in a few minutes")
-    if not verify_password(body.password, s.admin_password_hash):
+    if not verify_password(body.password, s.ADMIN_PASSWORD_HASH):
         limiter.hit(key)  # only failures count
         raise HTTPException(401, "wrong password")
     response.set_cookie(
         COOKIE,
-        make_token(s.secret_key, password_hash=s.admin_password_hash),
+        make_token(s.SECRET_KEY, password_hash=s.ADMIN_PASSWORD_HASH),
         httponly=True,
         samesite="strict",
         secure=request.url.scheme == "https",
@@ -98,8 +98,8 @@ def me(request: Request) -> dict:
 
     return {
         "ok": True,
-        "llm": s.llm_provider,
-        "embeddings": s.embedding_provider,
+        "llm": s.LLM_PROVIDER,
+        "embeddings": s.EMBEDDING_PROVIDER,
         "fields": list(FIELDS),
         "statuses": list(REQUEST_STATUSES),
     }
@@ -280,7 +280,7 @@ def stats(t: AdminTenant, db: Annotated[Session, Depends(get_db)], days: int = Q
 
 # --- QR codes -------------------------------------------------------------------------------------------
 def public_url(request: Request, tenant_id: str) -> str:
-    base = (_settings(request).public_base_url or str(request.base_url)).rstrip("/")
+    base = (_settings(request).PUBLIC_BASE_URL or str(request.base_url)).rstrip("/")
     return f"{base}/t/{tenant_id}"
 
 

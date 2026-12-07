@@ -101,7 +101,7 @@ def test_rrf_fuse_prefers_agreement():
 
 
 def test_manager_reloads_after_reindex(tenant_dir):
-    settings = Settings(_env_file=None, data_dir=tenant_dir / "data", vector_store="numpy", embedding_provider="fake")
+    settings = Settings(_env_file=None, DATA_DIR=tenant_dir / "data", VECTOR_STORE="numpy", EMBEDDING_PROVIDER="fake")
     mgr = IndexManager(settings, TenantRegistry(tenant_dir / "tenants"))
     with pytest.raises(IndexNotReady):
         mgr.retriever("acme")

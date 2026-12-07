@@ -36,7 +36,7 @@ def guest_page(request: Request, t: Annotated[Tenant, Depends(get_tenant)]) -> H
     boot = {
         "tenant": public_config(t),
         "catalog": public_catalog(t),
-        "debug": settings.debug,
+        "debug": settings.DEBUG,
     }
     cfg = t.config
     html = (
