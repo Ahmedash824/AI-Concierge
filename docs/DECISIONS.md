@@ -6,7 +6,7 @@ Defaults picked without asking, so they can be revisited.
 
 | # | Decision | Why |
 |---|----------|-----|
-| 1 | Package is `app/` with layers `api/ core/ db/ llm/ rag/ services/ tenants/ web/`; data lives in `tenants/<id>/`. | Matches the quality bar; one codebase, no tenant-specific code. |
+| 1 | Code lives in `src/` (see #58 for the layout); data lives in `tenants/<id>/`. | Matches the quality bar; one codebase, no tenant-specific code. |
 | 2 | Demo hotel is **"Sahar Bay Resort & Spa" / منتجع سحر باي والسبا** (fictional), contacts use the reserved `.example` domain and dummy `2010000000xx` WhatsApp numbers. | "Al Waha" is a common real hotel name; an invented name avoids any resemblance. |
 | 3 | Tenant files are validated by strict Pydantic schemas (`extra="forbid"`); a bad file makes that tenant fail with a clear message while other tenants keep working (`/health` reports it as `tenant_errors`). | A typo in one client's YAML must not take down every client. |
 | 4 | Tenant id must match its folder name and `^[a-z0-9][a-z0-9-]{1,62}$`. | Prevents path traversal through the `{tenant}` URL segment. |
@@ -94,3 +94,9 @@ Defaults picked without asking, so they can be revisited.
 | 55 | `GEMINI_THINKING_LEVEL=low` in `.env.example`. | Thinking tokens cost money and add latency; grounded short answers don't need deep reasoning. |
 | 56 | CI Docker smoke test now checks the guest page, the startup auto-index and a real chat answer (offline `extractive` + `fake` embeddings), not just `/health`. | Catches packaging mistakes (missing files, permissions) before deploy. |
 | 57 | Cost model in `docs/COSTS.md` is derived from measured prompt sizes and expressed as tokens per conversation, with December 2026 list prices to be re-checked. | Prices change; the token model stays valid. |
+| 58 | Code layout follows the GASCO Mind convention: `src/` is the import root with `main.py`, `manage.py`, `helpers/config.py`, `core/`, `routes/` (+ `schemas/`), `api/v1/`, `controllers/`, `services/`, `models/` (+ `db_schemas/`, `enums/`), `stores/{llm,embeddings,vectordb}`, `ingestion/`, `evaluation/`, `tests/`. | One familiar structure across the team's projects; structure-only refactor, no behaviour change (same URLs, same golden-set recall). |
+| 59 | Settings attributes are UPPERCASE (`settings.LLM_PROVIDER`), matching the environment variable names; `src/.env` is the settings file; relative paths resolve against the project root. | Same convention as GASCO Mind; one name per setting everywhere. |
+| 60 | Each store is Interface + Enums + ProviderFactory + `providers/`. Vector DB providers: `ChromaDBProvider` (Docker/prod) and `NumpyDBProvider` (no dependency; used where chromadb can't install). | Adding a provider is one file plus one enum value; providers' SDKs load lazily. |
+| 61 | Routers are thin: validation via `routes/schemas`, logic in controllers, data access via `models/*Model` (BaseDataModel wraps a session). API error messages are `ResponseSignal` values. | Clear layers; the error strings the UI relies on are defined in one place. |
+| 62 | `/api/admin/*` keeps its URL (not moved under `/api/v1`) and lives in `api/v1/admin.py`. | The refactor must not change URLs used by the admin page or existing deployments. |
+| 63 | `Notifier.wait_idle()` waits only for unfinished deliveries, bounded by a timeout. | The old loop could spin forever at shutdown (intermittent test hang); a restart must never hang on SMTP/webhooks. |

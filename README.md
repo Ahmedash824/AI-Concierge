@@ -45,7 +45,7 @@ The screenshots use the offline `extractive` demo mode; with Gemini, the answers
 Requires Python 3.12+.
 
 ```bash
-cp src/.env.example src/.env              # put your GEMINI_API_KEY in .env (https://aistudio.google.com/apikey)
+cp src/.env.example src/.env              # put your GEMINI_API_KEY in src/.env (https://aistudio.google.com/apikey)
 python -m venv .venv
 .venv/bin/pip install -r src/requirements-dev.txt        # Windows: .venv\Scripts\pip ...
 python src/manage.py validate        # check every tenant.yaml / catalog.yaml
@@ -60,7 +60,7 @@ Then open:
 - http://localhost:8000/static/widget-demo.html: the widget on a plain HTML page
 - http://localhost:8000/admin: admin panel. Set the password first: `python src/manage.py hash-password`, then paste the output into `src/.env`.
 
-**No API key yet?** Set `LLM_PROVIDER=extractive` and `EMBEDDING_PROVIDER=fake` in `.env` for an offline demo. Answers are the best-matching passage, not generated text.
+**No API key yet?** Set `LLM_PROVIDER=extractive` and `EMBEDDING_PROVIDER=fake` in `src/.env` for an offline demo. Answers are the best-matching passage, not generated text.
 
 **Docker:** run `docker compose up --build`, then open http://localhost:8000.
 
@@ -73,7 +73,7 @@ Then open:
 | `python src/manage.py index <tenant\|all> [--full]` | Index knowledge files and the catalog (incremental; `--full` rebuilds) |
 | `python src/manage.py eval <tenant>` | Retrieval recall@5 / MRR on `tenants/<id>/eval/golden.yaml` |
 | `python src/manage.py search <tenant> "question"` | Show what retrieval returns for a question |
-| `python src/manage.py hash-password` | Print the `ADMIN_PASSWORD_HASH` line for `.env` |
+| `python src/manage.py hash-password` | Print the `ADMIN_PASSWORD_HASH` line for `src/.env` |
 | `cd src && pytest` | Test suite (offline; live Gemini tests run with `RUN_LIVE=1`) |
 | `python scripts/smoke_chat.py` | Ask live questions and print first-token and total latency |
 
@@ -95,22 +95,36 @@ Optional attributes:
 ## Project layout
 
 ```
-app/
-  api/        HTTP routes: chat (SSE), tenants, pages, admin, health
-  core/       settings, logging, rate limiting, password/session security
-  db/         SQLAlchemy models: chat_turns, service_requests
-  llm/        providers: gemini, groq, extractive (offline), fake (tests)
-  rag/        loaders, chunker, embeddings, vector store (Chroma / numpy), BM25, hybrid retriever, indexer
-  services/   chat engine, prompting, stream filter, handoff flow, notifications, analytics, indexing jobs
-  tenants/    tenant.yaml / catalog.yaml schema, loader (hot reload), validated writer
-  web/        guest page, admin panel, widget (plain HTML/CSS/JS, no build step)
-tenants/<id>/ tenant.yaml · catalog.yaml · prompts/system.md · knowledge/ · assets/ · eval/golden.yaml
-docs/         DECISIONS · NEW_CLIENT · DEPLOY · COSTS · AVATAR_INTEGRATION
+src/                     import root (`from core.config import …`); run with `python src/manage.py …`
+  main.py                FastAPI app factory + lifespan
+  manage.py              CLI: run, validate, index, eval, search, new-tenant, hash-password
+  helpers/config.py      settings entry point (re-exports core/config.py)
+  core/                  settings, logging, rate limiting, password/session security
+  routes/                base.py (/api/v1 welcome) · schemas/ (request bodies: chat, admin)
+  api/v1/                thin routers: chat (SSE), tenants, admin, health · deps.py
+  controllers/           BaseController · Tenant · Data (knowledge/indexing) · NLP (chat) · Handoff · Admin
+  services/              chat engine, retrieval (BM25 + vector, RRF), index manager, handoff flow,
+                         notifications, analytics, prompts, stream filter, session memory
+  models/                BaseDataModel · ChatTurnModel · ServiceRequestModel · TenantModel · TenantFilesModel
+    db_schemas/          SQLAlchemy tables, tenant.yaml/catalog.yaml schema, chunk types
+    enums/               ResponseEnums (ResponseSignal) · DataBaseEnum · RequestStatusEnum · LanguageEnum
+  stores/
+    llm/                 LLMInterface · LLMEnums · LLMProviderFactory · providers/ (Gemini, Groq, Extractive, Fake)
+    embeddings/          EmbeddingInterface · EmbeddingEnums · EmbeddingProviderFactory · providers/ (Gemini, Local e5, Hashing)
+    vectordb/            VectorDBInterface · VectorDBEnums · VectorDBProviderFactory · providers/ (ChromaDB, Numpy)
+  ingestion/             extraction (PDF/DOCX/MD/CSV/URLs) · normalize · chunking · catalog_docs · indexer
+  evaluation/            golden-set dataset + recall@k / MRR runner
+  web/                   routes.py (guest page, assets, widget.js, /admin) · templates/ · static/{css,js}
+  tests/                 pytest suite (`cd src && pytest`)
+  .env.example · requirements*.txt · pytest.ini
+tenants/<id>/            tenant.yaml · catalog.yaml · prompts/system.md · knowledge/ · assets/ · eval/golden.yaml
+docs/                    DECISIONS · NEW_CLIENT · DEPLOY · COSTS · AVATAR_INTEGRATION
+scripts/                 demo asset builders, live latency smoke test
 ```
 
 ## Configuration
 
-Deployment settings come from environment variables or `.env`; see [`src/.env.example`](src/.env.example). Everything specific to a client lives in `tenants/<id>/`.
+Deployment settings come from environment variables or `src/.env`; see [`src/.env.example`](src/.env.example). Everything specific to a client lives in `tenants/<id>/`.
 
 - **Gemini:** set `GEMINI_API_KEY`. `GEMINI_THINKING_LEVEL=low` keeps the first token fast.
 - **Groq instead:** `LLM_PROVIDER=groq` and `GROQ_API_KEY=…` (embeddings still use Gemini, or `EMBEDDING_PROVIDER=local`).

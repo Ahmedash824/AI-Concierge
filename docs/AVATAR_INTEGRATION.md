@@ -99,6 +99,6 @@ Key rule: **the avatar provider never runs its own LLM.** We use each provider's
    - measure latency and voice quality with 10 real questions.
 2. **MVP, about 1 week:**
    - `voice` flag, the session-token endpoint, `avatar.js`, the schema block and the `channel` column;
-   - one provider behind an interface (`AvatarProvider.create_session()`), mirroring `LLMProvider`.
+   - one provider behind an interface (`AvatarProvider.create_session()`), mirroring `stores/llm` (Interface + Enums + ProviderFactory + `providers/`).
 3. **Kiosk, about 3 days:** kiosk mode, idle reset, barge-in, wake button.
 4. **Second provider and costs:** add the second provider, then extend [COSTS.md](COSTS.md) with per-minute avatar costs. These usually cost more than the LLM.

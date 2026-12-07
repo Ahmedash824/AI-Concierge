@@ -41,7 +41,7 @@ Replace every `TODO`. Notes:
 - **`branding`:** `primary_color` is used for the header, buttons and QR code; `accent_color` for highlights. Put the logo and header photo in `assets/` and reference them as `assets/logo.png`.
 - **`departments`:** one entry per team that receives requests.
   - **`keywords`:** words (any language) that tell the assistant a message is for this team, e.g. `[table, dinner, حجز طاولة, عشاء]`.
-  - **`channels.email`:** where new requests are emailed. This needs the SMTP settings in `.env`.
+  - **`channels.email`:** where new requests are emailed. This needs the SMTP settings in `src/.env`.
   - **`channels.whatsapp`:** the full international number, digits only. The guest gets a WhatsApp button with the request pre-filled.
   - **`channels.webhook`:** optional URL that receives a signed JSON POST (e.g. Zapier/Make → Google Sheets or Slack).
   - **`required_fields`:** what to collect before sending. Choose from `name, phone, email, date, time, check_in, check_out, guests, notes`.

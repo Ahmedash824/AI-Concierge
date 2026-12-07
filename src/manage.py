@@ -23,8 +23,8 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from core.config import get_settings  # noqa: E402
 from core.logging import configure_logging  # noqa: E402
+from helpers.config import get_settings  # noqa: E402
 from models.TenantModel import Tenant, TenantRegistry  # noqa: E402
 
 with contextlib.suppress(Exception):  # print Arabic safely on any console

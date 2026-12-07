@@ -16,9 +16,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from api.v1 import admin, chat, health, tenants
-from core.config import Settings, get_settings
 from core.logging import configure_logging
 from core.ratelimit import RateLimiter
+from helpers.config import Settings, get_settings
 from models.database import Database
 from models.TenantModel import TenantError, TenantRegistry
 from routes.base import base_router
