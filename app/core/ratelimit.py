@@ -15,6 +15,17 @@ class RateLimiter:
         self._hits: defaultdict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
 
+    def blocked(self, key: str) -> float | None:
+        """Seconds to wait if `key` is over the limit, without recording a hit."""
+        now = time.monotonic()
+        with self._lock:
+            q = self._hits.get(key)
+            while q and now - q[0] > self.window:
+                q.popleft()
+            if self.limit > 0 and q and len(q) >= self.limit:
+                return self.window - (now - q[0])
+            return None
+
     def hit(self, *keys: str) -> float | None:
         """Record a hit for every key; return seconds to wait if any key is over the limit, else None."""
         if self.limit <= 0:

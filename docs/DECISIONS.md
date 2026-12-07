@@ -68,3 +68,16 @@ Defaults picked without asking, so they can be revisited.
 | 39 | `LLM_PROVIDER=extractive` offline mode answers with the best retrieved passage and detects booking intent from department keywords. | Key-less demos and UI screenshots; not for production. |
 | 40 | `window.Concierge.{open, close, send, language}` is exposed on the guest page. | Hook for the future voice/avatar layer. |
 | 41 | "Request" on a catalog card starts the department handoff directly with the item as the request subject. | One tap from browsing to a staff request. |
+
+## Phase 6 — Admin panel
+
+| # | Decision | Why |
+|---|----------|-----|
+| 42 | One admin per deployment; password stored as an **scrypt** hash (`ADMIN_PASSWORD_HASH`, stdlib only, `:`-separated so no `$` escaping in `.env`/Compose). `python -m app.cli hash-password` generates it. Admin is disabled while the hash is empty, and in `prod` while `SECRET_KEY` is the default. | No user table or extra dependency for a single-operator product. |
+| 43 | Session = HMAC-signed, expiring (12 h) HttpOnly `SameSite=Strict` cookie, bound to the password hash (changing the password logs everyone out). Writes also require an `X-Concierge-Admin: 1` header (CSRF defence in depth). Failed logins limited to 8 / 5 min per IP. | Stateless, survives restarts, no session store. |
+| 44 | Admin edits write the same YAML files a developer would edit — validated with the Pydantic schema first, written atomically, previous version kept as `*.bak`. | Files stay the single source of truth; git-friendly; invalid input never reaches disk. YAML comments are not preserved on save (a header line says so). |
+| 45 | Saving the catalog triggers an incremental re-index automatically; knowledge uploads also kick one off. Re-index runs in a background thread with a pollable job status; the retriever hot-swaps when the manifest changes. | "Edit → visible in chat" with no restart (tested end-to-end). |
+| 46 | Uploads: knowledge ≤ 20 MB with the loader's extension allow-list; images ≤ 5 MB (png/jpg/webp/gif/svg) into `tenants/<id>/assets/`. Filenames are sanitised; paths are resolved and confined to the tenant folder. | Safe defaults for a small-business operator. |
+| 47 | Stats computed on the fly from `chat_turns`/`service_requests` (no rollup tables): messages & conversations per day, answer rate, median first-token latency, top questions (normalised text), unanswered questions, requests per team. | Volumes are small (thousands/month); a rollup table is easy to add later. |
+| 48 | QR codes with **segno** (pure Python, PNG + SVG), drawn in the tenant's primary colour, pointing at `PUBLIC_BASE_URL/t/{id}`. | No Pillow / native deps. |
+| 49 | Admin UI is plain HTML/CSS/JS like the guest UI; English-only chrome with EN/AR fields side by side. Charts are hand-rolled single-series bars with hover tooltips. | No build step; Arabic content is still edited natively (RTL inputs). |

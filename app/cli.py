@@ -77,6 +77,25 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hash_password(args: argparse.Namespace) -> int:
+    import getpass
+    import secrets
+
+    from app.core.security import hash_password
+
+    password = args.password or getpass.getpass("Admin password: ")
+    if not args.password and password != getpass.getpass("Repeat: "):
+        print("passwords do not match")
+        return 1
+    if len(password) < 10:
+        print("use at least 10 characters")
+        return 1
+    print("Add these lines to .env:")
+    print(f"ADMIN_PASSWORD_HASH={hash_password(password)}")
+    print(f"SECRET_KEY={secrets.token_urlsafe(32)}  # only if you have not set one yet")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="AI Concierge tools")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -101,6 +120,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("query")
     p.add_argument("-k", type=int, default=5)
     p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("hash-password", help="print an ADMIN_PASSWORD_HASH line for .env")
+    p.add_argument("--password", help="non-interactive (avoid: ends up in shell history)")
+    p.set_defaults(func=cmd_hash_password)
     return parser
 
 

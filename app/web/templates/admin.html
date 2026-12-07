@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Concierge Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <!-- login -->
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="login-card">
+      <div class="brand-mark">AI</div>
+      <h1>Concierge Admin</h1>
+      <p class="muted">Sign in to manage your assistant.</p>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- app -->
+  <div id="app" class="shell" hidden>
+    <aside class="side">
+      <div class="side-head">
+        <div class="brand-mark sm">AI</div>
+        <select id="tenant" aria-label="Business"></select>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist">
+        <button data-tab="overview" class="active">Overview</button>
+        <button data-tab="requests">Requests <span class="pill" id="open-count" hidden></span></button>
+        <button data-tab="conversations">Conversations</button>
+        <button data-tab="catalog">Catalog</button>
+        <button data-tab="business">Business & teams</button>
+        <button data-tab="knowledge">Knowledge</button>
+        <button data-tab="share">QR & widget</button>
+      </nav>
+      <div class="side-foot">
+        <a id="open-guest" target="_blank" rel="noopener">Open guest page ↗</a>
+        <button id="logout" class="link">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- overview -->
+      <section data-panel="overview">
+        <header class="panel-head">
+          <h2>Overview</h2>
+          <select id="stats-days" aria-label="Period">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </header>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid-2">
+          <article class="card wide">
+            <h3>Messages per day</h3>
+            <div class="chart" id="chart-days"></div>
+          </article>
+          <article class="card">
+            <h3>Requests per team</h3>
+            <div id="chart-depts" class="hbars"></div>
+          </article>
+          <article class="card">
+            <h3>Top questions</h3>
+            <ol id="top-questions" class="qlist"></ol>
+          </article>
+          <article class="card wide">
+            <h3>Unanswered questions <span class="muted small">— add these to the knowledge base</span></h3>
+            <ul id="unanswered" class="qlist"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- requests -->
+      <section data-panel="requests" hidden>
+        <header class="panel-head"><h2>Service requests</h2></header>
+        <form class="filters" id="req-filters">
+          <label>Status <select name="status"><option value="">All statuses</option></select></label>
+          <label>Team <select name="department"><option value="">All teams</option></select></label>
+          <label>From <input type="date" name="start"></label>
+          <label>To <input type="date" name="end"></label>
+        </form>
+        <div id="requests" class="list"></div>
+      </section>
+
+      <!-- conversations -->
+      <section data-panel="conversations" hidden>
+        <header class="panel-head"><h2>Conversations</h2></header>
+        <form class="filters" id="conv-filters">
+          <label>From <input type="date" name="start"></label>
+          <label>To <input type="date" name="end"></label>
+        </form>
+        <div class="split">
+          <div id="conversations" class="list"></div>
+          <div id="transcript" class="transcript card"><p class="muted">Select a conversation.</p></div>
+        </div>
+      </section>
+
+      <!-- catalog -->
+      <section data-panel="catalog" hidden>
+        <header class="panel-head">
+          <h2>Catalog</h2>
+          <div class="actions">
+            <button class="btn" id="add-item">+ Add item</button>
+            <button class="btn primary" id="save-catalog" disabled>Save catalog</button>
+          </div>
+        </header>
+        <p class="muted small">Saving updates the guest page immediately and refreshes the assistant's knowledge in the background.</p>
+        <details class="card">
+          <summary>Categories</summary>
+          <div id="categories"></div>
+          <button class="btn sm" id="add-category">+ Add category</button>
+        </details>
+        <div id="items" class="items"></div>
+      </section>
+
+      <!-- business -->
+      <section data-panel="business" hidden>
+        <header class="panel-head">
+          <h2>Business & teams</h2>
+          <div class="actions"><button class="btn primary" id="save-config" disabled>Save changes</button></div>
+        </header>
+        <form id="config-form" class="stack"></form>
+      </section>
+
+      <!-- knowledge -->
+      <section data-panel="knowledge" hidden>
+        <header class="panel-head">
+          <h2>Knowledge base</h2>
+          <div class="actions">
+            <button class="btn" id="reindex-full" title="Rebuild everything from scratch">Full rebuild</button>
+            <button class="btn primary" id="reindex">Re-index</button>
+          </div>
+        </header>
+        <div class="card index-status" id="index-status"></div>
+        <label class="drop" id="drop">
+          <input type="file" id="kfiles" multiple hidden>
+          <strong>Upload documents</strong>
+          <span class="muted small" id="supported"></span>
+        </label>
+        <div id="kfile-list" class="list"></div>
+      </section>
+
+      <!-- share -->
+      <section data-panel="share" hidden>
+        <header class="panel-head"><h2>QR code & website widget</h2></header>
+        <div class="grid-2">
+          <article class="card center">
+            <img id="qr" alt="QR code for the guest page" width="240" height="240">
+            <p class="url" id="guest-url"></p>
+            <div class="actions">
+              <a class="btn" id="qr-png" download>Download PNG</a>
+              <a class="btn" id="qr-svg" download>Download SVG</a>
+            </div>
+            <p class="muted small">Print it on table tents, room cards and reception.</p>
+          </article>
+          <article class="card">
+            <h3>Website widget</h3>
+            <p class="muted small">Paste this one line before <code>&lt;/body&gt;</code> on any website.</p>
+            <pre class="code" id="snippet"></pre>
+            <button class="btn" id="copy-snippet">Copy</button>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+  <template id="tpl-item">
+    <details class="item card">
+      <summary><img class="thumb" alt=""><span class="title"></span><span class="muted small meta"></span></summary>
+      <div class="item-body"></div>
+    </details>
+  </template>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

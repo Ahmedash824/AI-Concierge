@@ -15,3 +15,5 @@ python-docx>=1.1
 # Chroma has no wheels for very new Pythons yet; the numpy vector store is used there (VECTOR_STORE=auto).
 chromadb>=1.0; python_version < "3.14"
 tzdata>=2024.1
+python-multipart>=0.0.9
+segno>=1.6
