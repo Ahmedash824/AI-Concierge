@@ -16,7 +16,7 @@ from urllib.parse import quote
 import httpx
 
 from core.config import Settings
-from tenants.schema import Department, TenantConfig
+from models.db_schemas.tenant import Department, TenantConfig
 
 log = logging.getLogger(__name__)
 

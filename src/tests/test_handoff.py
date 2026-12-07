@@ -10,8 +10,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from db.models import ServiceRequest
 from main import create_app
+from models.db_schemas import ServiceRequest
 from services.fields import FieldError, contains_sensitive, v_date, v_phone, v_time
 from services.notify import Notifier, sign
 from tests.conftest import WEBHOOK_URL

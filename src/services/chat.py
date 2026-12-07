@@ -15,18 +15,18 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from core.config import Settings
-from db.base import Database
-from db.models import ChatTurn
 from ingestion.normalize import detect_language, tokenize
+from models.ChatTurnModel import ChatTurnModel
+from models.database import Database
+from models.db_schemas.chunk import RetrievedChunk
+from models.TenantModel import Tenant
 from rag.manager import IndexManager, IndexNotReady
-from rag.types import RetrievedChunk
 from services.fields import SENSITIVE_REPLY, contains_sensitive, mask_sensitive
 from services.handoff import Action, FlowReply, HandoffFlow
 from services.memory import SessionState, SessionStore
 from services.prompting import context_block, system_prompt, user_turn
 from services.stream_filter import StreamFilter, strip_citations
 from stores.llm.LLMInterface import LLMError, LLMInterface, Message, Usage
-from tenants.loader import Tenant
 
 log = logging.getLogger(__name__)
 
@@ -240,27 +240,24 @@ class ChatEngine:
     ) -> None:
         try:
             with self.db.session_factory() as db:
-                db.add(
-                    ChatTurn(
-                        id=result.turn_id,
-                        tenant_id=tenant_id,
-                        session_id=result.session_id,
-                        language=result.language,
-                        question=question,
-                        answer=result.answer,
-                        retrieved_chunk_ids=[h.chunk.id for h in hits],
-                        answered=result.answered,
-                        latency_ms=result.latency_ms,
-                        first_token_ms=result.first_token_ms,
-                        input_tokens=usage.input_tokens or None,
-                        output_tokens=usage.output_tokens or None,
-                        model=getattr(self.llm, "model", None),
-                        handoff_department=(result.handoff or {}).get("department", {}).get("id")
-                        if result.handoff
-                        else None,
-                    )
+                ChatTurnModel(db).create(
+                    id=result.turn_id,
+                    tenant_id=tenant_id,
+                    session_id=result.session_id,
+                    language=result.language,
+                    question=question,
+                    answer=result.answer,
+                    retrieved_chunk_ids=[h.chunk.id for h in hits],
+                    answered=result.answered,
+                    latency_ms=result.latency_ms,
+                    first_token_ms=result.first_token_ms,
+                    input_tokens=usage.input_tokens or None,
+                    output_tokens=usage.output_tokens or None,
+                    model=getattr(self.llm, "model", None),
+                    handoff_department=(result.handoff or {}).get("department", {}).get("id")
+                    if result.handoff
+                    else None,
                 )
-                db.commit()
         except Exception:  # logging must never break the chat
             log.exception("failed to log chat turn")
 

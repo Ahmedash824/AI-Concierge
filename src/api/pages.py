@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from api.deps import get_tenant
 from api.tenants import public_catalog, public_config
-from tenants.loader import Tenant
+from models.TenantModel import Tenant
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 router = APIRouter(include_in_schema=False)

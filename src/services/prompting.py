@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from rag.types import RetrievedChunk
-from tenants.loader import Tenant
+from models.db_schemas.chunk import RetrievedChunk
+from models.TenantModel import Tenant
 
 META_MARKER = "<<<META>>>"
 

@@ -6,7 +6,7 @@ import hashlib
 import re
 
 from ingestion.normalize import detect_language
-from rag.types import Chunk, Section
+from models.db_schemas.chunk import Chunk, Section
 
 _SENTENCE_END = re.compile(r"(?<=[.!?؟。])\s+|\n")
 

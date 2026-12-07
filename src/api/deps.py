@@ -8,8 +8,9 @@ from fastapi import HTTPException, Request
 from sqlalchemy.orm import Session
 
 from core.config import Settings
-from db.base import Database
-from tenants.loader import Tenant, TenantInvalid, TenantNotFound, TenantRegistry
+from models.database import Database
+from models.enums.ResponseEnums import ResponseSignal
+from models.TenantModel import Tenant, TenantInvalid, TenantNotFound, TenantRegistry
 
 
 def get_settings(request: Request) -> Settings:
@@ -29,6 +30,6 @@ def get_tenant(tenant: str, request: Request) -> Tenant:
     try:
         return get_registry(request).get(tenant)
     except TenantNotFound:
-        raise HTTPException(status_code=404, detail="tenant not found") from None
+        raise HTTPException(status_code=404, detail=ResponseSignal.TENANT_NOT_FOUND.value) from None
     except TenantInvalid:
-        raise HTTPException(status_code=503, detail="tenant configuration is invalid") from None
+        raise HTTPException(status_code=503, detail=ResponseSignal.TENANT_INVALID.value) from None

@@ -10,7 +10,7 @@ from rank_bm25 import BM25Okapi
 
 from ingestion.indexer import read_chunks
 from ingestion.normalize import tokenize
-from rag.types import Chunk, RetrievedChunk
+from models.db_schemas.chunk import Chunk, RetrievedChunk
 from stores.embeddings.EmbeddingInterface import EmbeddingInterface
 from stores.vectordb.VectorDBInterface import VectorDBInterface
 

@@ -19,7 +19,8 @@ from api import admin, chat, health, pages, tenants
 from core.config import Settings, get_settings
 from core.logging import configure_logging
 from core.ratelimit import RateLimiter
-from db.base import Database
+from models.database import Database
+from models.TenantModel import TenantError, TenantRegistry
 from rag.manager import IndexManager
 from services.chat import ChatEngine
 from services.handoff import HandoffFlow
@@ -28,7 +29,6 @@ from services.memory import SessionStore
 from services.notify import Notifier
 from stores.llm.LLMInterface import LLMInterface
 from stores.llm.LLMProviderFactory import LLMProviderFactory
-from tenants.loader import TenantError, TenantRegistry
 
 log = logging.getLogger(__name__)
 

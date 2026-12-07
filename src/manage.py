@@ -25,7 +25,7 @@ if str(SRC_DIR) not in sys.path:
 
 from core.config import get_settings  # noqa: E402
 from core.logging import configure_logging  # noqa: E402
-from tenants.loader import Tenant, TenantRegistry  # noqa: E402
+from models.TenantModel import Tenant, TenantRegistry  # noqa: E402
 
 with contextlib.suppress(Exception):  # print Arabic safely on any console
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
@@ -178,7 +178,7 @@ TODO: address, directions, parking.
 
 
 def cmd_new_tenant(args: argparse.Namespace) -> int:
-    from tenants.schema import TENANT_ID_RE
+    from models.db_schemas.tenant import TENANT_ID_RE
 
     settings = get_settings()
     if not TENANT_ID_RE.match(args.id):

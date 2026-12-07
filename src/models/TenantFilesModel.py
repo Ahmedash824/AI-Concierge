@@ -10,8 +10,8 @@ from typing import Any
 
 import yaml
 
-from tenants.loader import CATALOG_FILE, KNOWLEDGE_DIR, TENANT_FILE, Tenant, TenantInvalid
-from tenants.schema import Catalog, TenantConfig
+from models.db_schemas.tenant import Catalog, TenantConfig
+from models.TenantModel import CATALOG_FILE, KNOWLEDGE_DIR, TENANT_FILE, Tenant, TenantInvalid
 
 _SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
 HEADER = "# Managed from the admin panel (previous version: {name}.bak). Hand edits are fine too.\n"

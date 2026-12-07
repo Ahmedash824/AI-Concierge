@@ -4,8 +4,8 @@ import json
 
 from fastapi.testclient import TestClient
 
-from db.models import ChatTurn
 from main import create_app
+from models.db_schemas import ChatTurn
 
 
 def chat(client, message, **kw):

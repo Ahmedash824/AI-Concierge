@@ -12,7 +12,7 @@ from pathlib import Path
 
 import httpx
 
-from rag.types import Section
+from models.db_schemas.chunk import Section
 
 log = logging.getLogger(__name__)
 

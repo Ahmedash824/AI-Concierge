@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, Request
 
 from api.deps import get_registry, get_settings
 from core.config import Settings
-from db.base import Database
-from tenants.loader import Tenant, TenantRegistry
+from models.database import Database
+from models.TenantModel import Tenant, TenantRegistry
 
 router = APIRouter(tags=["health"])
 

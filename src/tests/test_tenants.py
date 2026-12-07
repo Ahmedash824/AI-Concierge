@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from tenants.loader import TenantInvalid, TenantNotFound, TenantRegistry
-from tenants.schema import LocalizedText
+from models.db_schemas.tenant import LocalizedText
+from models.TenantModel import TenantInvalid, TenantNotFound, TenantRegistry
 
 ROOT = Path(__file__).resolve().parents[2]  # project root
 
@@ -93,7 +93,7 @@ def test_localized_text_fallback():
 def test_new_tenant_scaffold_is_valid(tmp_path, monkeypatch):
     import manage as cli
     from core.config import Settings
-    from tenants.loader import TenantRegistry
+    from models.TenantModel import TenantRegistry
 
     monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None, TENANTS_DIR=tmp_path))
     assert cli.main(["new-tenant", "blue-lagoon", "--name", "Blue Lagoon Hotel"]) == 0

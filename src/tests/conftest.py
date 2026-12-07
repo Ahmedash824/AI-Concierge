@@ -13,11 +13,11 @@ from fastapi.testclient import TestClient
 from core.config import Settings
 from ingestion.indexer import Indexer
 from main import create_app
+from models.TenantModel import TenantRegistry
 from stores.embeddings.providers.HashingEmbedder import HashingEmbedder
 from stores.llm.LLMInterface import Message
 from stores.llm.providers.FakeProvider import FakeProvider
 from stores.vectordb.providers.NumpyDBProvider import NumpyDBProvider
-from tenants.loader import TenantRegistry
 
 ROOT = Path(__file__).resolve().parents[2]  # project root
 WEBHOOK_URL = "https://hooks.test/reservations"

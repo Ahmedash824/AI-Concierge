@@ -16,11 +16,11 @@ from datetime import UTC, date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy.exc import IntegrityError
-
-from db.base import Database
-from db.models import ServiceRequest
 from ingestion.normalize import normalize_ar
+from models.database import Database
+from models.db_schemas.tenant import Department
+from models.ServiceRequestModel import ServiceRequestModel
+from models.TenantModel import Tenant
 from services.fields import (
     ERRORS,
     SENSITIVE_REPLY,
@@ -32,8 +32,6 @@ from services.fields import (
 from services.memory import SessionState
 from services.notify import DeliveryResult, Notification, Notifier, whatsapp_link
 from stores.llm.LLMInterface import LLMInterface, Message
-from tenants.loader import Tenant
-from tenants.schema import Department
 
 log = logging.getLogger(__name__)
 
@@ -396,7 +394,7 @@ class HandoffFlow:
         for _ in range(5):
             reference = make_reference(tenant)
             with self.db.session_factory() as db:
-                req = ServiceRequest(
+                req = ServiceRequestModel(db).create(
                     reference=reference,
                     tenant_id=tenant.id,
                     session_id=session_id,
@@ -405,21 +403,13 @@ class HandoffFlow:
                     fields=dict(fields),
                     summary=summary,
                 )
-                db.add(req)
-                try:
-                    db.commit()
-                except IntegrityError:
-                    db.rollback()
+                if req is None:  # reference collision, try another
                     continue
                 return reference, req.created_at
         raise RuntimeError("could not allocate a unique reference")
 
     def _record_delivery(self, reference: str, res: DeliveryResult) -> None:
         with self.db.session_factory() as db:
-            req = db.query(ServiceRequest).filter_by(reference=reference).one_or_none()
-            if req is None:
-                return
-            req.notified_email = res.email
-            req.notified_webhook = res.webhook
-            req.notify_error = "; ".join(res.errors or []) or None
-            db.commit()
+            ServiceRequestModel(db).record_delivery(
+                reference, email=res.email, webhook=res.webhook, error="; ".join(res.errors or []) or None
+            )

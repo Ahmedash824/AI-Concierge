@@ -37,7 +37,7 @@ class Database:
         self.session_factory = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
 
     def create_all(self) -> None:
-        from db import models  # noqa: F401  (register models on Base.metadata)
+        import models.db_schemas  # noqa: F401  (registers the tables on Base.metadata)
 
         Base.metadata.create_all(self.engine)
 

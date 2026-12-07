@@ -10,8 +10,9 @@ from pydantic import BaseModel, Field, field_validator
 
 from api.deps import get_tenant
 from core.ratelimit import RateLimiter
+from models.enums.ResponseEnums import ResponseSignal
+from models.TenantModel import Tenant
 from services.chat import ChatEngine, ChatRequest
-from tenants.loader import Tenant
 
 router = APIRouter(prefix="/api/v1", tags=["chat"])
 
@@ -44,12 +45,14 @@ def _sse(event: str, data: object) -> str:
 @router.post("/{tenant}/chat")
 async def chat(body: ChatIn, request: Request, t: Annotated[Tenant, Depends(get_tenant)]):
     if not body.message.strip() and not body.action:
-        raise HTTPException(status_code=422, detail="message or action is required")
+        raise HTTPException(status_code=422, detail=ResponseSignal.MESSAGE_REQUIRED.value)
     limiter: RateLimiter = request.app.state.rate_limiter
     keys = [f"ip:{_client_ip(request)}"] + ([f"s:{body.session_id}"] if body.session_id else [])
     retry = limiter.hit(*keys)
     if retry is not None:
-        raise HTTPException(status_code=429, detail="too many messages", headers={"Retry-After": str(int(retry) + 1)})
+        raise HTTPException(
+            status_code=429, detail=ResponseSignal.TOO_MANY_MESSAGES.value, headers={"Retry-After": str(int(retry) + 1)}
+        )
 
     engine: ChatEngine = request.app.state.engine
     req = ChatRequest(

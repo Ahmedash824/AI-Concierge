@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from ingestion.chunking import chunk_id
-from rag.types import Chunk
-from tenants.schema import Catalog, CatalogItem
+from models.db_schemas.chunk import Chunk
+from models.db_schemas.tenant import Catalog, CatalogItem
 
 CATALOG_SOURCE = "catalog.yaml"
 

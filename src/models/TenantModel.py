@@ -15,7 +15,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from tenants.schema import TENANT_ID_RE, Catalog, TenantConfig
+from models.db_schemas.tenant import TENANT_ID_RE, Catalog, TenantConfig
 
 log = logging.getLogger(__name__)
 

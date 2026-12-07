@@ -14,10 +14,10 @@ from typing import Any
 from ingestion.catalog_docs import CATALOG_SOURCE, catalog_chunks
 from ingestion.chunking import chunk_sections
 from ingestion.extraction import SUPPORTED_SUFFIXES, LoaderError, fetch_url, load_file, load_html, read_url_list
-from rag.types import Chunk
+from models.db_schemas.chunk import Chunk
+from models.TenantModel import Tenant
 from stores.embeddings.EmbeddingInterface import EmbeddingInterface
 from stores.vectordb.VectorDBInterface import VectorDBInterface
-from tenants.loader import Tenant
 
 log = logging.getLogger(__name__)
 

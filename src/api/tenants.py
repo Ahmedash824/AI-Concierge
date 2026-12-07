@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends
 
 from api.deps import get_tenant
-from tenants.loader import Tenant
+from models.TenantModel import Tenant
 
 router = APIRouter(prefix="/api/v1", tags=["tenants"])
 
