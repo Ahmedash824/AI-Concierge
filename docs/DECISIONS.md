@@ -25,3 +25,17 @@ Defaults picked without asking, so they can be revisited.
 - On this Windows machine, Smart App Control blocks unsigned DLLs. The uv-managed Python 3.11 cannot load `_sqlite3`, so the local venv uses the signed system Python 3.15. SQLAlchemy's compiled extensions are also blocked, so it is installed pure-Python:
   `DISABLE_SQLALCHEMY_CEXT=1 uv pip install --python .venv --reinstall-package sqlalchemy --no-binary sqlalchemy -r requirements-dev.txt`.
   Docker and CI are unaffected.
+
+## Phase 2 — Ingestion and retrieval
+
+| # | Decision | Why |
+|---|----------|-----|
+| 14 | Vector store behind an interface: Chroma (persistent, one collection per tenant) or a numpy brute-force store; `VECTOR_STORE=auto` picks Chroma when installed. | Chroma has no wheels for Python 3.14+ yet (and can't load here because of the DLL policy); numpy is plenty for a few thousand chunks per client. Docker/CI use Chroma. |
+| 15 | Chunk text + metadata live in `data/index/<tenant>/chunks.json`, which feeds BM25; the vector store holds only ids + vectors. | Both retrievers always see the same corpus; no BM25 state to persist. |
+| 16 | Incremental indexing by SHA-256 per source; a `pipeline` version + chunk settings and the embedder fingerprint are stored in the manifest, and any mismatch forces a full rebuild. Vectors missing from the store (e.g. lost volume) are re-embedded. A file that fails to parse keeps its last good chunks. | Re-index only what changed, never mix incompatible chunks/vector spaces. |
+| 17 | `*.urls` files in `knowledge/` list web pages (one per line); each URL is a source hashed by fetched content. | Same incremental flow for URLs. |
+| 18 | `catalog.yaml` is indexed as knowledge (one chunk per item per language, prices phrased "from … (staff will confirm)"). | Catalog edits in the admin show up in answers after re-index. |
+| 19 | PDF loader rebuilds headings from font sizes so sections flow across page breaks; ligatures and Arabic presentation forms are normalised. | Page-based chunks split "Royal Bay Suite" from its size/price on the next page. |
+| 20 | Arabic BM25: alef/yaa/taa-marbuta/hamza normalisation, diacritics + tatweel removed, Arabic-Indic digits → Western, article/conjunction prefixes stripped, MSA + Egyptian/Gulf stop-words. English: stop-words + plural stripping. | Ported and extended from the reference project. |
+| 21 | Golden set lives in `tenants/<id>/eval/golden.yaml`; a question is a hit when an expected answer string appears in a top-k chunk (EN or AR version). | Robust to re-chunking (chunk ids change), unlike id-based labels. |
+| 22 | Arabic fact sheet is DOCX and the English one is PDF. | Arabic text extracted from PDFs often comes out in visual order; real clients will send both, and DOCX keeps Arabic clean. |

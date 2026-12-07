@@ -45,6 +45,16 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 768
     local_embedding_model: str = "intfloat/multilingual-e5-base"
 
+    # Indexing / retrieval
+    vector_store: Literal["auto", "chroma", "numpy"] = "auto"  # auto = chroma if installed
+    chunk_size: int = 900
+    chunk_overlap: int = 150
+    retrieval_top_k: int = 5
+    retrieval_candidates: int = 20
+    bm25_weight: float = 1.0
+    vector_weight: float = 1.0
+    rrf_k: int = 60
+
     # Web / security
     cors_origins: list[str] = ["*"]
     admin_password_hash: str | None = None

@@ -1,0 +1,34 @@
+# Retrieval golden set. A question is a hit when any of its `expect` strings appears in one of the
+# top-k retrieved chunks (case, Arabic letter variants, diacritics, dashes and thousands separators ignored).
+# Answers may come from the English or Arabic version of a document.
+- {lang: en, q: "What time is check-in and check-out?", expect: ["check-in time is from 3:00 pm", "تسجيل الوصول (تشيك إن) من الساعة 3:00 عصراً"]}
+- {lang: en, q: "Can I bring my dog?", expect: ["pets are not allowed", "لا يُسمح باصطحاب الحيوانات الأليفة"]}
+- {lang: en, q: "What is your cancellation policy?", expect: ["cancelled free of charge up to 72 hours", "مجاناً حتى 72 ساعة"]}
+- {lang: en, q: "How much is the Beach Villa per night?", expect: ["18,000"]}
+- {lang: en, q: "How big is the Royal Bay Suite?", expect: ["110 m", "110 متر"]}
+- {lang: en, q: "What does the honeymoon package include?", expect: ["candlelit dinner", "ضوء الشموع"]}
+- {lang: en, q: "When is Marjan restaurant open?", expect: ["closed on mondays", "closed mondays", "مغلق يوم الاثنين"]}
+- {lang: en, q: "What time is breakfast served?", expect: ["breakfast: 6:30 am to 10:30 am", "buffet breakfast 6:30-10:30", "الإفطار: من 6:30 صباحاً"]}
+- {lang: en, q: "How much does it cost to rent a padel court?", expect: ["600 egp per court per hour", "600 جنيه مصري للملعب"]}
+- {lang: en, q: "How much is a Swedish massage?", expect: ["1600"]}
+- {lang: en, q: "How much is an airport transfer?", expect: ["1,500 egp per car", "1,500 جنيه مصري للسيارة"]}
+- {lang: en, q: "Until what time is the adults-only pool open?", expect: ["9:00 am until sunset", "من 9:00 صباحاً حتى غروب الشمس"]}
+- {lang: en, q: "Do you have a kids club?", expect: ["little pearls", "اللآلئ الصغيرة"]}
+- {lang: en, q: "How many guests can the ballroom hold for a wedding?", expect: ["up to 400 guests", "حتى 400 ضيف"]}
+- {lang: en, q: "Is the wifi free?", expect: ["wi-fi is free", "واي فاي عالي السرعة مجاني"]}
+
+- {lang: ar, q: "امتى ميعاد التشيك إن والتشيك آوت؟", expect: ["تسجيل الوصول (تشيك إن) من الساعة 3:00 عصراً", "check-in time is from 3:00 pm"]}
+- {lang: ar, q: "هل مسموح بالحيوانات الأليفة؟", expect: ["لا يُسمح باصطحاب الحيوانات الأليفة", "pets are not allowed"]}
+- {lang: ar, q: "ما هي سياسة إلغاء الحجز؟", expect: ["مجاناً حتى 72 ساعة", "cancelled free of charge up to 72 hours"]}
+- {lang: ar, q: "بكام الليلة في الفيلا الرئاسية؟", expect: ["35,000"]}
+- {lang: ar, q: "الجناح العائلي يسع كام شخص؟", expect: ["شخصان بالغان + طفلان", "2 adults + 2 children"]}
+- {lang: ar, q: "ايه اللي في باقة شهر العسل؟", expect: ["ضوء الشموع", "candlelit dinner"]}
+- {lang: ar, q: "مواعيد مطعم زعفران ايه؟", expect: ["الغداء من 12:30 ظهراً", "الغداء 12:30-4", "lunch from 12:30 pm"]}
+- {lang: ar, q: "هل في موسيقى حية في الصالة؟", expect: ["موسيقى عود حية", "live oud"]}
+- {lang: ar, q: "كام سعر مساج الأحجار الساخنة؟", expect: ["2100"]}
+- {lang: ar, q: "السبا بيفتح امتى؟", expect: ["سبا ورد مفتوح يومياً من 10:00 صباحاً", "open daily from 10:00 am to 10:00 pm"]}
+- {lang: ar, q: "هل الفطار مشمول في سعر الغرفة؟", expect: ["جميع أسعار الغرف تشمل إفطار", "all room rates include buffet breakfast"]}
+- {lang: ar, q: "فين أقرب مطار للفندق؟", expect: ["أقرب مطار هو مطار الغردقة", "nearest airport is hurghada"]}
+- {lang: ar, q: "عندكم جليسة أطفال؟", expect: ["جليسة الأطفال عند الطلب بسعر 250", "babysitting is available on request at 250"]}
+- {lang: ar, q: "كام سعر السرير الإضافي للأطفال؟", expect: ["900 جنيه مصري في الليلة", "900 egp per night"]}
+- {lang: ar, q: "هل يوجد مصلى في الفندق؟", expect: ["مصلى للرجال", "separate prayer rooms"]}
