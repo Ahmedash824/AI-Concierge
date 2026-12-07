@@ -5,7 +5,11 @@ __pycache__
 *.pyc
 .pytest_cache
 .ruff_cache
+src/.env
 .env
 data
-tests
+src/tests
+src/pytest.ini
 docs
+**/__pycache__
+scripts

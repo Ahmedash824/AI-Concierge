@@ -1,7 +1,7 @@
 """Talk to the real LLM through the full engine and print answers + latency.
 
-Usage: python scripts/smoke_chat.py [tenant]      (needs GEMINI_API_KEY or GROQ_API_KEY in .env,
-                                                   and the tenant indexed: python -m app.cli index <tenant>)
+Usage: python scripts/smoke_chat.py [tenant]      (needs GEMINI_API_KEY or GROQ_API_KEY in src/.env,
+                                                   and the tenant indexed: python src/manage.py index <tenant>)
 """
 
 from __future__ import annotations
@@ -10,10 +10,13 @@ import asyncio
 import statistics
 import sys
 import uuid
+from pathlib import Path
 
-from app.core.config import get_settings
-from app.main import create_app
-from app.services.chat import ChatRequest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from core.config import get_settings  # noqa: E402
+from main import create_app  # noqa: E402
+from services.chat import ChatRequest  # noqa: E402
 
 QUESTIONS = [
     "What time is check-in?",

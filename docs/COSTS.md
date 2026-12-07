@@ -44,7 +44,7 @@ That works out to roughly **0.3 to 3 US cents per conversation**, depending on t
 **Ways to lower it** (all are settings, not code changes):
 
 - `GEMINI_THINKING_LEVEL=minimal` removes most thinking tokens. It is also faster.
-- `RETRIEVAL_TOP_K=4` and `CHUNK_SIZE=700` shrink the context by ~25%. Check recall with `python -m app.cli eval <tenant>` first.
+- `RETRIEVAL_TOP_K=4` and `CHUNK_SIZE=700` shrink the context by ~25%. Check recall with `python src/manage.py eval <tenant>` first.
 - `MEMORY_TURNS=4` gives a shorter history.
 - Gemini's implicit caching discounts the repeated system-prompt prefix automatically when it is long enough. The estimates above do not count this saving.
 - **Free tiers:** Gemini and Groq both have free tiers with rate limits. These are fine for a pilot or a demo, not for a busy hotel.

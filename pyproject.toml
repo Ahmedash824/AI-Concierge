@@ -4,23 +4,16 @@ version = "0.1.0"
 description = "White-label, multi-tenant AI customer-service assistant (bilingual AR/EN RAG)."
 requires-python = ">=3.11"
 
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
-addopts = "-q --strict-markers"
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
-filterwarnings = ["ignore::DeprecationWarning:pymupdf"]
-
 [tool.ruff]
 target-version = "py311"
 line-length = 120
 extend-exclude = ["data", ".venv"]
+src = ["src"]  # first-party import root (isort)
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "B", "UP", "SIM"]
 ignore = ["SIM905"]  # keep word lists as readable """...""".split()
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["E501"]
+"src/tests/*" = ["E501"]
 "scripts/*" = ["E501"]

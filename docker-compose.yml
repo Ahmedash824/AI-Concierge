@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - path: .env
+      - path: src/.env
         required: false
     environment:
       DATABASE_URL: sqlite:////app/data/concierge.db

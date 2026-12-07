@@ -45,12 +45,12 @@ The screenshots use the offline `extractive` demo mode; with Gemini, the answers
 Requires Python 3.12+.
 
 ```bash
-cp .env.example .env              # put your GEMINI_API_KEY in .env (https://aistudio.google.com/apikey)
+cp src/.env.example src/.env              # put your GEMINI_API_KEY in .env (https://aistudio.google.com/apikey)
 python -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt        # Windows: .venv\Scripts\pip ...
-python -m app.cli validate        # check every tenant.yaml / catalog.yaml
-python -m app.cli index all       # build the search index (also happens automatically at startup)
-uvicorn app.main:app --reload
+.venv/bin/pip install -r src/requirements-dev.txt        # Windows: .venv\Scripts\pip ...
+python src/manage.py validate        # check every tenant.yaml / catalog.yaml
+python src/manage.py index all       # build the search index (also happens automatically at startup)
+python src/manage.py run --reload
 ```
 
 Then open:
@@ -58,7 +58,7 @@ Then open:
 - http://localhost:8000/t/hotel-demo: guest page for the fictional demo hotel
 - http://localhost:8000/t/clinic-demo: a second tenant (Arabic by default)
 - http://localhost:8000/static/widget-demo.html: the widget on a plain HTML page
-- http://localhost:8000/admin: admin panel. Set the password first: `python -m app.cli hash-password`, then paste the output into `.env`.
+- http://localhost:8000/admin: admin panel. Set the password first: `python src/manage.py hash-password`, then paste the output into `src/.env`.
 
 **No API key yet?** Set `LLM_PROVIDER=extractive` and `EMBEDDING_PROVIDER=fake` in `.env` for an offline demo. Answers are the best-matching passage, not generated text.
 
@@ -68,13 +68,13 @@ Then open:
 
 | Command | What it does |
 |---|---|
-| `python -m app.cli new-tenant <id> --name "…"` | Scaffold `tenants/<id>/` for a new client |
-| `python -m app.cli validate [tenant]` | Validate tenant files and print a summary |
-| `python -m app.cli index <tenant\|all> [--full]` | Index knowledge files and the catalog (incremental; `--full` rebuilds) |
-| `python -m app.cli eval <tenant>` | Retrieval recall@5 / MRR on `tenants/<id>/eval/golden.yaml` |
-| `python -m app.cli search <tenant> "question"` | Show what retrieval returns for a question |
-| `python -m app.cli hash-password` | Print the `ADMIN_PASSWORD_HASH` line for `.env` |
-| `pytest` | Test suite (offline; live Gemini tests run with `RUN_LIVE=1`) |
+| `python src/manage.py new-tenant <id> --name "…"` | Scaffold `tenants/<id>/` for a new client |
+| `python src/manage.py validate [tenant]` | Validate tenant files and print a summary |
+| `python src/manage.py index <tenant\|all> [--full]` | Index knowledge files and the catalog (incremental; `--full` rebuilds) |
+| `python src/manage.py eval <tenant>` | Retrieval recall@5 / MRR on `tenants/<id>/eval/golden.yaml` |
+| `python src/manage.py search <tenant> "question"` | Show what retrieval returns for a question |
+| `python src/manage.py hash-password` | Print the `ADMIN_PASSWORD_HASH` line for `.env` |
+| `cd src && pytest` | Test suite (offline; live Gemini tests run with `RUN_LIVE=1`) |
 | `python scripts/smoke_chat.py` | Ask live questions and print first-token and total latency |
 
 ## Embed on a website
@@ -110,7 +110,7 @@ docs/         DECISIONS · NEW_CLIENT · DEPLOY · COSTS · AVATAR_INTEGRATION
 
 ## Configuration
 
-Deployment settings come from environment variables or `.env`; see [`.env.example`](.env.example). Everything specific to a client lives in `tenants/<id>/`.
+Deployment settings come from environment variables or `.env`; see [`src/.env.example`](src/.env.example). Everything specific to a client lives in `tenants/<id>/`.
 
 - **Gemini:** set `GEMINI_API_KEY`. `GEMINI_THINKING_LEVEL=low` keeps the first token fast.
 - **Groq instead:** `LLM_PROVIDER=groq` and `GROQ_API_KEY=…` (embeddings still use Gemini, or `EMBEDDING_PROVIDER=local`).
@@ -154,15 +154,15 @@ Deployment settings come from environment variables or `.env`; see [`.env.exampl
 
 ### التشغيل السريع
 
-١. انسخ `.env.example` إلى `.env` وضع فيه `GEMINI_API_KEY`.
+١. انسخ `src/.env.example` إلى `src/.env` وضع فيه `GEMINI_API_KEY`.
 
 ٢. ثبّت المتطلبات ثم شغّل الخادم:
 
 <div dir="ltr">
 
 ```bash
-pip install -r requirements.txt
-uvicorn app.main:app
+pip install -r src/requirements.txt
+python src/manage.py run
 ```
 
 </div>
@@ -171,13 +171,13 @@ uvicorn app.main:app
 
 ### إضافة عميل جديد
 
-أنشئ مجلداً للعميل بالأمر `python -m app.cli new-tenant <id>`، ثم عدّل:
+أنشئ مجلداً للعميل بالأمر `python src/manage.py new-tenant <id>`، ثم عدّل:
 
 - `tenant.yaml`: الاسم والألوان والأقسام وقنوات التواصل.
 - `catalog.yaml`: الكتالوج.
 - `knowledge/`: ضع فيه ملفات المنشأة.
 
-بعد ذلك شغّل `python -m app.cli index <id>`. لا يحتاج ذلك أي تعديل في الكود. التفاصيل خطوة بخطوة في [docs/NEW_CLIENT.md](docs/NEW_CLIENT.md)، وطريقة النشر على Render أو Railway في [docs/DEPLOY.md](docs/DEPLOY.md).
+بعد ذلك شغّل `python src/manage.py index <id>`. لا يحتاج ذلك أي تعديل في الكود. التفاصيل خطوة بخطوة في [docs/NEW_CLIENT.md](docs/NEW_CLIENT.md)، وطريقة النشر على Render أو Railway في [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### التكلفة التقريبية
 

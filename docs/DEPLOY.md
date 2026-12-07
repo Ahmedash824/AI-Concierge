@@ -9,7 +9,7 @@ The app is a single Docker container: FastAPI with one uvicorn worker, SQLite, a
 | Variable | Required | Notes |
 |---|---|---|
 | `GEMINI_API_KEY` | yes | https://aistudio.google.com/apikey (or `LLM_PROVIDER=groq` + `GROQ_API_KEY`) |
-| `ADMIN_PASSWORD_HASH` | for `/admin` | `python -m app.cli hash-password` locally, then paste the value |
+| `ADMIN_PASSWORD_HASH` | for `/admin` | `python src/manage.py hash-password` locally, then paste the value |
 | `SECRET_KEY` | yes in prod | long random string; signs admin sessions (`python -c "import secrets;print(secrets.token_urlsafe(32))"`) |
 | `PUBLIC_BASE_URL` | recommended | `https://your-domain`, used in QR codes and the widget snippet |
 | `ENVIRONMENT` | | `prod` (admin refuses to start with the default `SECRET_KEY`) |
@@ -66,7 +66,7 @@ TENANTS_DIR=/app/data/tenants
 ## Any Docker host (VPS, on-prem)
 
 ```bash
-cp .env.example .env     # fill in keys, ADMIN_PASSWORD_HASH, SECRET_KEY, PUBLIC_BASE_URL, ENVIRONMENT=prod
+cp src/.env.example src/.env     # fill in keys, ADMIN_PASSWORD_HASH, SECRET_KEY, PUBLIC_BASE_URL, ENVIRONMENT=prod
 docker compose up -d --build
 ```
 
@@ -83,7 +83,7 @@ Put a TLS proxy in front, for example Caddy (`your-domain { reverse_proxy localh
 
 ## Operations
 
-- **Backups:** copy `/app/data` (`concierge.db` and `tenants/`). Indexes can always be rebuilt with `python -m app.cli index all --full`.
+- **Backups:** copy `/app/data` (`concierge.db` and `tenants/`). Indexes can always be rebuilt with `python src/manage.py index all --full`.
 - **Adding a client in production:** create it in `tenants/` and redeploy, or copy the folder onto the volume. Then press *Re-index* in the admin panel. See [NEW_CLIENT.md](NEW_CLIENT.md).
 - **Logs:** each chat turn is logged as a single line with latency and token counts. The same data is in the `chat_turns` table and the admin panel.
 - **Scaling:**

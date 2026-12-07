@@ -18,7 +18,7 @@ Defaults picked without asking, so they can be revisited.
 | 10 | Embeddings: Gemini `gemini-embedding-001` at 768 dims, L2-normalised; local e5 is optional via `requirements-local.txt`. Each embedder has a `fingerprint`; an index built with another fingerprint will be rebuilt (Phase 2). | Keeps the image small (~60 MB RAM idle) and prevents mixing vector spaces. |
 | 11 | `fake` LLM and hashing embedder providers exist for tests/CI and key-less demos. | CI must not need API keys. |
 | 12 | Docker image: `python:3.12-slim`, single uvicorn worker, honours `$PORT`, healthcheck in Python (no curl). Compose mounts `./tenants` so tenants can be edited without rebuilding, and a named volume for `data/`. | 512 MB–1 GB hosts; Render/Railway set `$PORT`. |
-| 13 | CI runs ruff lint + format check, `app.cli validate`, pytest, then builds the image and smoke-tests `/health`. | |
+| 13 | CI runs ruff lint + format check, `manage.py validate`, pytest, then builds the image and smoke-tests `/health`. | |
 
 ## Local development notes
 
@@ -73,7 +73,7 @@ Defaults picked without asking, so they can be revisited.
 
 | # | Decision | Why |
 |---|----------|-----|
-| 42 | One admin per deployment; password stored as an **scrypt** hash (`ADMIN_PASSWORD_HASH`, stdlib only, `:`-separated so no `$` escaping in `.env`/Compose). `python -m app.cli hash-password` generates it. Admin is disabled while the hash is empty, and in `prod` while `SECRET_KEY` is the default. | No user table or extra dependency for a single-operator product. |
+| 42 | One admin per deployment; password stored as an **scrypt** hash (`ADMIN_PASSWORD_HASH`, stdlib only, `:`-separated so no `$` escaping in `.env`/Compose). `python src/manage.py hash-password` generates it. Admin is disabled while the hash is empty, and in `prod` while `SECRET_KEY` is the default. | No user table or extra dependency for a single-operator product. |
 | 43 | Session = HMAC-signed, expiring (12 h) HttpOnly `SameSite=Strict` cookie, bound to the password hash (changing the password logs everyone out). Writes also require an `X-Concierge-Admin: 1` header (CSRF defence in depth). Failed logins limited to 8 / 5 min per IP. | Stateless, survives restarts, no session store. |
 | 44 | Admin edits write the same YAML files a developer would edit — validated with the Pydantic schema first, written atomically, previous version kept as `*.bak`. | Files stay the single source of truth; git-friendly; invalid input never reaches disk. YAML comments are not preserved on save (a header line says so). |
 | 45 | Saving the catalog triggers an incremental re-index automatically; knowledge uploads also kick one off. Re-index runs in a background thread with a pollable job status; the retriever hot-swaps when the manifest changes. | "Edit → visible in chat" with no restart (tested end-to-end). |
@@ -90,7 +90,7 @@ Defaults picked without asking, so they can be revisited.
 | 51 | `AUTO_INDEX=true`: at startup, any tenant with no index, or one built with a different embedder, is indexed in the background. | A fresh deploy or a model switch works with no manual CLI step. |
 | 52 | Startup fails fast with a clear message when `/app/data` isn't writable (e.g. Railway volumes owned by root → `RAILWAY_RUN_UID=0`). | The usual first-deploy pitfall becomes one obvious log line. |
 | 53 | Deploy descriptors: `render.yaml` (Blueprint: Docker, Starter plan, 1 GB disk, generated `SECRET_KEY`) and `railway.json` (Dockerfile builder, `/health` check). | One-click-ish deploys on both suggested platforms. |
-| 54 | `python -m app.cli new-tenant <id>` scaffolds a valid tenant (template validated in tests). | Onboarding starts from a working skeleton, not a copy of the demo hotel. |
+| 54 | `python src/manage.py new-tenant <id>` scaffolds a valid tenant (template validated in tests). | Onboarding starts from a working skeleton, not a copy of the demo hotel. |
 | 55 | `GEMINI_THINKING_LEVEL=low` in `.env.example`. | Thinking tokens cost money and add latency; grounded short answers don't need deep reasoning. |
 | 56 | CI Docker smoke test now checks the guest page, the startup auto-index and a real chat answer (offline `extractive` + `fake` embeddings), not just `/health`. | Catches packaging mistakes (missing files, permissions) before deploy. |
 | 57 | Cost model in `docs/COSTS.md` is derived from measured prompt sizes and expressed as tokens per conversation, with December 2026 list prices to be re-checked. | Prices change; the token model stays valid. |

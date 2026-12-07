@@ -56,7 +56,7 @@ Key rule: **the avatar provider never runs its own LLM.** We use each provider's
 
 ## Changes needed (front end: new module)
 
-- `app/web/static/avatar.js`, loaded only when the tenant has an `avatar` block:
+- `src/web/static/js/avatar.js`, loaded only when the tenant has an `avatar` block:
   - **Video:** WebRTC video element, using the provider SDK.
   - **Speech-to-text:**
     1. Browser Web Speech API (`ar-EG` / `en-US`), which is free but quality varies by browser.

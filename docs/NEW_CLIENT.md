@@ -15,7 +15,7 @@ A client (a "tenant") is a folder under `tenants/<id>/`. Nothing in the code kno
 ## 1. Scaffold the folder (2 min)
 
 ```bash
-python -m app.cli new-tenant blue-lagoon --name "Blue Lagoon Hotel"      # add --lang ar for Arabic-first clients
+python src/manage.py new-tenant blue-lagoon --name "Blue Lagoon Hotel"      # add --lang ar for Arabic-first clients
 ```
 
 This creates:
@@ -87,16 +87,16 @@ Tips for good answers:
 ## 5. Validate, index and look (5 min)
 
 ```bash
-python -m app.cli validate blue-lagoon        # schema check with clear error messages
-python -m app.cli index blue-lagoon           # incremental; also runs automatically when the server starts
-uvicorn app.main:app                          # then open http://localhost:8000/t/blue-lagoon
+python src/manage.py validate blue-lagoon        # schema check with clear error messages
+python src/manage.py index blue-lagoon           # incremental; also runs automatically when the server starts
+python src/manage.py run                       # then open http://localhost:8000/t/blue-lagoon
 ```
 
 Ask 5–10 real guest questions in both languages, and include one the documents can't answer: the assistant should say it doesn't know and offer the team. Then try one booking ("I want to book a table for 4 tomorrow at 8") and check that the email or WhatsApp arrives.
 
 Debugging:
 
-- `python -m app.cli search blue-lagoon "pool hours"` shows exactly which passages the assistant would see.
+- `python src/manage.py search blue-lagoon "pool hours"` shows exactly which passages the assistant would see.
 - `DEBUG=true` shows the sources under each answer in the chat.
 - If an answer is missing, the fact is usually missing from `knowledge/`, or buried with no heading. Add it, then re-index.
 
@@ -111,7 +111,7 @@ Create `eval/golden.yaml` with real questions and a short phrase that must appea
 
 A question counts as a hit when any `expect` string appears in one of the top 5 passages. The match ignores case, Arabic letter variants and diacritics.
 
-Then run `python -m app.cli eval blue-lagoon`. It prints recall@5. Aim for at least 0.85. See `tenants/hotel-demo/eval/golden.yaml` for a full example.
+Then run `python src/manage.py eval blue-lagoon`. It prints recall@5. Aim for at least 0.85. See `tenants/hotel-demo/eval/golden.yaml` for a full example.
 
 ## 7. Go live (2 min)
 

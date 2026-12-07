@@ -8,5 +8,5 @@ data/
 *.db
 *.db-wal
 *.db-shm
-app/web/static/_*.html
+src/web/static/_*.html
 .write-test
