@@ -126,6 +126,17 @@ class Notifier:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
 
-    async def wait_idle(self) -> None:
-        while self._tasks:
-            await asyncio.gather(*list(self._tasks), return_exceptions=True)
+    async def wait_idle(self, timeout: float = 15.0) -> None:
+        """Wait (bounded) for deliveries still running on this loop, e.g. at shutdown.
+
+        Only unfinished tasks are awaited: a finished task can still be in the set until its
+        done-callback runs, and looping on the set alone could spin forever.
+        """
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + timeout
+        while True:
+            pending = [t for t in self._tasks if not t.done() and t.get_loop() is loop]
+            remaining = deadline - loop.time()
+            if not pending or remaining <= 0:
+                return
+            await asyncio.wait(pending, timeout=remaining)
