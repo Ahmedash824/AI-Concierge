@@ -20,7 +20,6 @@ from sqlalchemy.exc import IntegrityError
 
 from db.base import Database
 from db.models import ServiceRequest
-from llm.base import LLMProvider, Message
 from rag.text import normalize_ar
 from services.fields import (
     ERRORS,
@@ -32,6 +31,7 @@ from services.fields import (
 )
 from services.memory import SessionState
 from services.notify import DeliveryResult, Notification, Notifier, whatsapp_link
+from stores.llm.LLMInterface import LLMInterface, Message
 from tenants.loader import Tenant
 from tenants.schema import Department
 
@@ -151,7 +151,7 @@ def make_reference(tenant: Tenant) -> str:
 
 
 class HandoffFlow:
-    def __init__(self, llm: LLMProvider, notifier: Notifier, db: Database) -> None:
+    def __init__(self, llm: LLMInterface, notifier: Notifier, db: Database) -> None:
         self.llm = llm
         self.notifier = notifier
         self.db = db

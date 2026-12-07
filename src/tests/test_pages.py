@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import re
 
-from llm.base import Message
-from llm.extractive import ExtractiveLLM
+from stores.llm.LLMInterface import Message
+from stores.llm.providers.ExtractiveProvider import ExtractiveProvider
 
 
 def test_guest_page_boots_with_tenant_data(client):
@@ -47,7 +47,7 @@ def test_widget_and_static(client):
 
 
 def test_extractive_provider_picks_best_passage_and_handoff():
-    llm = ExtractiveLLM()
+    llm = ExtractiveProvider()
     user = (
         'CONTEXT:\n<doc id="c1" title="Guide > Spa">\nThe spa opens at 10 AM.\n</doc>\n'
         '<doc id="c2" title="Guide > Pool">\nThe lagoon pool opens at 8 AM.\n</doc>\n'

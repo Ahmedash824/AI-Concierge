@@ -8,11 +8,11 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
-from rag.embeddings.base import Embedder
 from rag.indexer import read_chunks
 from rag.text import tokenize
 from rag.types import Chunk, RetrievedChunk
-from rag.vectorstore import VectorStore
+from stores.embeddings.EmbeddingInterface import EmbeddingInterface
+from stores.vectordb.VectorDBInterface import VectorDBInterface
 
 log = logging.getLogger(__name__)
 
@@ -45,8 +45,8 @@ class HybridRetriever:
     def __init__(
         self,
         chunks: list[Chunk],
-        store: VectorStore | None,
-        embedder: Embedder | None,
+        store: VectorDBInterface | None,
+        embedder: EmbeddingInterface | None,
         config: RetrievalConfig | None = None,
     ) -> None:
         self.chunks = {c.id: c for c in chunks}
@@ -62,8 +62,8 @@ class HybridRetriever:
     def from_dir(
         cls,
         directory: Path,
-        store: VectorStore | None,
-        embedder: Embedder | None,
+        store: VectorDBInterface | None,
+        embedder: EmbeddingInterface | None,
         config: RetrievalConfig | None = None,
     ) -> HybridRetriever:
         return cls(read_chunks(directory), store, embedder, config)

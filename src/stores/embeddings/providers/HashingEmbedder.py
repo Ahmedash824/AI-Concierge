@@ -7,12 +7,12 @@ import math
 import re
 from collections.abc import Sequence
 
-from rag.embeddings.base import Embedder
+from stores.embeddings.EmbeddingInterface import EmbeddingInterface
 
 _TOKEN = re.compile(r"\w+", re.UNICODE)
 
 
-class HashingEmbedder(Embedder):
+class HashingEmbedder(EmbeddingInterface):
     name = "fake"
     model = "hashing"
 

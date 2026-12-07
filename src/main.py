@@ -20,14 +20,14 @@ from core.config import Settings, get_settings
 from core.logging import configure_logging
 from core.ratelimit import RateLimiter
 from db.base import Database
-from llm.base import LLMProvider
-from llm.factory import create_llm
 from rag.manager import IndexManager
 from services.chat import ChatEngine
 from services.handoff import HandoffFlow
 from services.indexing import auto_index
 from services.memory import SessionStore
 from services.notify import Notifier
+from stores.llm.LLMInterface import LLMInterface
+from stores.llm.LLMProviderFactory import LLMProviderFactory
 from tenants.loader import TenantError, TenantRegistry
 
 log = logging.getLogger(__name__)
@@ -44,7 +44,7 @@ def seed_tenants(settings: Settings) -> None:
     log.info("seeded %s from %s", target, seed)
 
 
-def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, llm: LLMInterface | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.LOG_LEVEL)
 
@@ -77,7 +77,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMProvider | None = No
     app = FastAPI(title=settings.APP_NAME, version=settings.VERSION, lifespan=lifespan)
     db = Database(settings.DATABASE_URL)
     registry = TenantRegistry(settings.TENANTS_DIR)
-    llm = llm or create_llm(settings)
+    llm = llm or LLMProviderFactory(settings).create()
     indexes = IndexManager(settings, registry)
     notifier = Notifier(settings)
 
@@ -117,8 +117,8 @@ def _default_app() -> FastAPI:
         return create_app()
     except Exception as exc:  # e.g. missing API key: still serve /health and explain the problem
         log.error("startup failed: %s", exc)
-        from llm.base import LLMError
-        from llm.fake import FakeLLM
+        from stores.llm.LLMInterface import LLMError
+        from stores.llm.providers.FakeProvider import FakeProvider
 
         if not isinstance(exc, LLMError):
             raise
@@ -126,7 +126,7 @@ def _default_app() -> FastAPI:
         def unavailable(_messages, _system):  # noqa: ANN001, ANN202
             return 'The assistant is not configured yet (missing LLM API key).\n<<<META>>>{"answered": false}'
 
-        return create_app(llm=FakeLLM(unavailable, model="unconfigured"))
+        return create_app(llm=FakeProvider(unavailable, model="unconfigured"))
 
 
 app = _default_app()

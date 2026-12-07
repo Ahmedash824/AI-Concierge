@@ -11,12 +11,12 @@ import yaml
 from fastapi.testclient import TestClient
 
 from core.config import Settings
-from llm.base import Message
-from llm.fake import FakeLLM
 from main import create_app
-from rag.embeddings.fake import HashingEmbedder
 from rag.indexer import Indexer
-from rag.vectorstore import NumpyVectorStore
+from stores.embeddings.providers.HashingEmbedder import HashingEmbedder
+from stores.llm.LLMInterface import Message
+from stores.llm.providers.FakeProvider import FakeProvider
+from stores.vectordb.providers.NumpyDBProvider import NumpyDBProvider
 from tenants.loader import TenantRegistry
 
 ROOT = Path(__file__).resolve().parents[2]  # project root
@@ -36,7 +36,7 @@ def workspace(tmp_path_factory) -> Path:
     tfile.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
     registry = TenantRegistry(ws / "tenants")
     for tid in ("hotel-demo", "clinic-demo"):
-        Indexer(registry.get(tid), HashingEmbedder(), NumpyVectorStore(ws / "data" / "index" / tid), ws / "data").run()
+        Indexer(registry.get(tid), HashingEmbedder(), NumpyDBProvider(ws / "data" / "index" / tid), ws / "data").run()
     return ws
 
 
@@ -106,12 +106,12 @@ def scripted(messages: Sequence[Message], system: str | None) -> str:
 
 
 @pytest.fixture
-def fake_llm() -> FakeLLM:
-    return FakeLLM(scripted)
+def fake_llm() -> FakeProvider:
+    return FakeProvider(scripted)
 
 
 @pytest.fixture
-def app(settings: Settings, fake_llm: FakeLLM):
+def app(settings: Settings, fake_llm: FakeProvider):
     return create_app(settings, llm=fake_llm)
 
 

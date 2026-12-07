@@ -10,8 +10,8 @@ import json
 import re
 from collections.abc import AsyncIterator, Sequence
 
-from llm.base import Completion, LLMProvider, Message, StreamChunk, Usage
 from rag.text import detect_language, tokenize
+from stores.llm.LLMInterface import Completion, LLMInterface, Message, StreamChunk, Usage
 
 _DOC = re.compile(r'<doc id="(c\d+)" title="([^"]*)">\n(.*?)\n</doc>', re.S)
 _MSG = re.compile(r"<message>\n(.*?)\n</message>", re.S)
@@ -36,7 +36,7 @@ def _sentences(text: str, limit: int = 320) -> str:
     return out[:limit]
 
 
-class ExtractiveLLM(LLMProvider):
+class ExtractiveProvider(LLMInterface):
     name = "extractive"
     model = "extractive-demo"
 

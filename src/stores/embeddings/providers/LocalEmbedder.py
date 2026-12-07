@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from rag.embeddings.base import Embedder, EmbeddingError
+from stores.embeddings.EmbeddingEnums import E5PrefixEnums
+from stores.embeddings.EmbeddingInterface import EmbeddingError, EmbeddingInterface
 
 
-class LocalE5Embedder(Embedder):
+class LocalEmbedder(EmbeddingInterface):
     name = "local"
 
     def __init__(self, model: str = "intfloat/multilingual-e5-base") -> None:
@@ -27,7 +28,7 @@ class LocalE5Embedder(Embedder):
 
     # e5 models expect "passage: " / "query: " prefixes.
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        return self._encode([f"passage: {t}" for t in texts]) if texts else []
+        return self._encode([E5PrefixEnums.DOCUMENT.value + t for t in texts]) if texts else []
 
     def embed_query(self, text: str) -> list[float]:
-        return self._encode([f"query: {text}"])[0]
+        return self._encode([E5PrefixEnums.QUERY.value + text])[0]

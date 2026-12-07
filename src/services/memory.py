@@ -11,7 +11,7 @@ from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from typing import Any
 
-from llm.base import Message
+from stores.llm.LLMInterface import Message
 
 
 @dataclass

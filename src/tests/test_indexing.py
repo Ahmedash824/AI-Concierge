@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 
 from core.config import Settings
-from rag.embeddings.fake import HashingEmbedder
 from rag.evaluate import evaluate, load_golden
 from rag.indexer import Indexer, read_chunks
 from rag.manager import IndexManager, IndexNotReady
 from rag.retriever import HybridRetriever, rrf_fuse
-from rag.vectorstore import NumpyVectorStore
+from stores.embeddings.providers.HashingEmbedder import HashingEmbedder
+from stores.vectordb.providers.NumpyDBProvider import NumpyDBProvider
 from tenants.loader import TenantRegistry
 
 ROOT = Path(__file__).resolve().parents[2]  # project root
@@ -48,7 +48,7 @@ def tenant_dir(tmp_path: Path) -> Path:
 
 def _indexer(tenant_dir: Path, emb: CountingEmbedder) -> Indexer:
     tenant = TenantRegistry(tenant_dir / "tenants").get("acme")
-    return Indexer(tenant, emb, NumpyVectorStore(tenant_dir / "data" / "index" / "acme"), tenant_dir / "data")
+    return Indexer(tenant, emb, NumpyDBProvider(tenant_dir / "data" / "index" / "acme"), tenant_dir / "data")
 
 
 def test_incremental_indexing(tenant_dir):
@@ -70,7 +70,7 @@ def test_incremental_indexing(tenant_dir):
 
     chunks = read_chunks(tenant_dir / "data" / "index" / "acme")
     assert {c.source for c in chunks} == {"spa.md", "gym.txt"}
-    store = NumpyVectorStore(tenant_dir / "data" / "index" / "acme")
+    store = NumpyDBProvider(tenant_dir / "data" / "index" / "acme")
     assert store.ids() == {c.id for c in chunks}
 
 
@@ -118,7 +118,7 @@ def test_hotel_demo_golden_bm25_floor(tmp_path):
     """Keyless regression guard: BM25 alone must stay above the 0.85 target (real embeddings add on top)."""
     shutil.copytree(ROOT / "tenants" / "hotel-demo", tmp_path / "tenants" / "hotel-demo")
     tenant = TenantRegistry(tmp_path / "tenants").get("hotel-demo")
-    Indexer(tenant, HashingEmbedder(), NumpyVectorStore(tmp_path / "idx"), tmp_path / "data").run()
+    Indexer(tenant, HashingEmbedder(), NumpyDBProvider(tmp_path / "idx"), tmp_path / "data").run()
     retriever = HybridRetriever.from_dir(tmp_path / "data" / "index" / "hotel-demo", None, None)
     report = evaluate(retriever, load_golden(tenant.root / "eval" / "golden.yaml"), k=5)
     assert report.recall("en") >= 0.85, report.format()

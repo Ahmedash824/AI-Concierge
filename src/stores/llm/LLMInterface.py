@@ -1,4 +1,4 @@
-"""Provider-neutral LLM contract. The chat engine only ever talks to `LLMProvider`."""
+"""Provider-neutral LLM contract. The chat engine only ever talks to `LLMInterface`."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class StreamChunk:
     usage: Usage | None = None
 
 
-class LLMProvider(ABC):
+class LLMInterface(ABC):
     name: str
     model: str
 

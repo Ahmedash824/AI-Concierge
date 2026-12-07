@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Sequence
 from typing import Any
 
-from llm.base import Completion, LLMError, LLMProvider, Message, StreamChunk, Usage
+from stores.llm.LLMInterface import Completion, LLMError, LLMInterface, Message, StreamChunk, Usage
 
 
 def _usage(raw: Any) -> Usage | None:
@@ -17,7 +17,7 @@ def _usage(raw: Any) -> Usage | None:
     )
 
 
-class GroqProvider(LLMProvider):
+class GroqProvider(LLMInterface):
     name = "groq"
 
     def __init__(self, api_key: str, model: str) -> None:

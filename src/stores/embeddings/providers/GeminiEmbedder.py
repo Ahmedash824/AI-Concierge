@@ -9,7 +9,8 @@ import time
 from collections.abc import Sequence
 from typing import Any
 
-from rag.embeddings.base import Embedder, EmbeddingError
+from stores.embeddings.EmbeddingEnums import GeminiTaskEnums
+from stores.embeddings.EmbeddingInterface import EmbeddingError, EmbeddingInterface
 
 _BATCH = 100  # API limit on inputs per request
 _MAX_WAIT_SECONDS = 600  # indexing may wait out per-minute quotas (free tier: 100 texts/min)
@@ -33,7 +34,7 @@ def _l2_normalize(vec: list[float]) -> list[float]:
     return [v / norm for v in vec] if norm else vec
 
 
-class GeminiEmbedder(Embedder):
+class GeminiEmbedder(EmbeddingInterface):
     name = "gemini"
 
     def __init__(self, api_key: str, model: str, dimensions: int = 768) -> None:
@@ -71,7 +72,7 @@ class GeminiEmbedder(Embedder):
         return out
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        return self._embed(texts, "RETRIEVAL_DOCUMENT", wait=True) if texts else []
+        return self._embed(texts, GeminiTaskEnums.DOCUMENT.value, wait=True) if texts else []
 
     def embed_query(self, text: str) -> list[float]:
-        return self._embed([text], "RETRIEVAL_QUERY", wait=False)[0]
+        return self._embed([text], GeminiTaskEnums.QUERY.value, wait=False)[0]

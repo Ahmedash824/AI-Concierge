@@ -17,7 +17,6 @@ from typing import Any
 from core.config import Settings
 from db.base import Database
 from db.models import ChatTurn
-from llm.base import LLMError, LLMProvider, Message, Usage
 from rag.manager import IndexManager, IndexNotReady
 from rag.text import detect_language, tokenize
 from rag.types import RetrievedChunk
@@ -26,6 +25,7 @@ from services.handoff import Action, FlowReply, HandoffFlow
 from services.memory import SessionState, SessionStore
 from services.prompting import context_block, system_prompt, user_turn
 from services.stream_filter import StreamFilter, strip_citations
+from stores.llm.LLMInterface import LLMError, LLMInterface, Message, Usage
 from tenants.loader import Tenant
 
 log = logging.getLogger(__name__)
@@ -82,7 +82,7 @@ def resolve_language(message: str, state: SessionState, ui_language: str | None)
 class ChatEngine:
     def __init__(
         self,
-        llm: LLMProvider,
+        llm: LLMInterface,
         indexes: IndexManager,
         sessions: SessionStore,
         handoff: HandoffFlow,

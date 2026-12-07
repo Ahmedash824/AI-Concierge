@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable, Sequence
 
-from llm.base import Completion, LLMProvider, Message, StreamChunk, Usage
+from stores.llm.LLMInterface import Completion, LLMInterface, Message, StreamChunk, Usage
 
 Responder = Callable[[Sequence[Message], str | None], str]
 
@@ -14,7 +14,7 @@ def _echo(messages: Sequence[Message], system: str | None) -> str:
     return f"[fake-llm] {last}"
 
 
-class FakeLLM(LLMProvider):
+class FakeProvider(LLMInterface):
     name = "fake"
 
     def __init__(self, responder: Responder | None = None, model: str = "fake-1") -> None:

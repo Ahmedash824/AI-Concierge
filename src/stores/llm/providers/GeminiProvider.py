@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Sequence
 from typing import Any
 
-from llm.base import Completion, LLMError, LLMProvider, Message, StreamChunk, Usage
+from stores.llm.LLMEnums import GeminiEnums, RoleEnums
+from stores.llm.LLMInterface import Completion, LLMError, LLMInterface, Message, StreamChunk, Usage
 
 
 def _usage(meta: Any) -> Usage:
@@ -17,7 +18,7 @@ def _usage(meta: Any) -> Usage:
     )
 
 
-class GeminiProvider(LLMProvider):
+class GeminiProvider(LLMInterface):
     name = "gemini"
 
     def __init__(
@@ -42,7 +43,7 @@ class GeminiProvider(LLMProvider):
 
         return [
             types.Content(
-                role="user" if m.role == "user" else "model",
+                role=GeminiEnums.USER.value if m.role == RoleEnums.USER.value else GeminiEnums.ASSISTANT.value,
                 parts=[types.Part.from_text(text=m.content)],
             )
             for m in messages

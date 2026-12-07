@@ -9,11 +9,12 @@ from collections.abc import Callable
 from typing import Any
 
 from core.config import Settings
-from rag.embeddings.base import Embedder
-from rag.embeddings.factory import create_embedder
 from rag.indexer import MANIFEST, Indexer, IndexReport, index_dir, read_manifest
 from rag.retriever import HybridRetriever, RetrievalConfig
-from rag.vectorstore import VectorStore, open_vector_store
+from stores.embeddings.EmbeddingInterface import EmbeddingInterface
+from stores.embeddings.EmbeddingProviderFactory import EmbeddingProviderFactory
+from stores.vectordb.VectorDBInterface import VectorDBInterface
+from stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 from tenants.loader import TenantRegistry
 
 log = logging.getLogger(__name__)
@@ -28,20 +29,21 @@ class IndexManager:
         self,
         settings: Settings,
         registry: TenantRegistry,
-        embedder_factory: Callable[[Settings], Embedder] = create_embedder,
+        embedder_factory: Callable[[Settings], EmbeddingInterface] | None = None,
     ) -> None:
         self.settings = settings
         self.registry = registry
-        self._embedder_factory = embedder_factory
-        self._embedder: Embedder | None = None
+        self._embedder_factory = embedder_factory or (lambda cfg: EmbeddingProviderFactory(cfg).create())
+        self._vectordb_factory = VectorDBProviderFactory(settings)
+        self._embedder: EmbeddingInterface | None = None
         self.embedder_error: str | None = None
-        self._stores: dict[str, VectorStore] = {}
+        self._stores: dict[str, VectorDBInterface] = {}
         self._retrievers: dict[str, tuple[int, HybridRetriever]] = {}
         self._locks: defaultdict[str, threading.Lock] = defaultdict(threading.Lock)
         self._guard = threading.Lock()
 
     @property
-    def embedder(self) -> Embedder | None:
+    def embedder(self) -> EmbeddingInterface | None:
         if self._embedder is None and self.embedder_error is None:
             try:
                 self._embedder = self._embedder_factory(self.settings)
@@ -50,12 +52,10 @@ class IndexManager:
                 log.warning("embedder unavailable (%s); retrieval will be BM25-only", exc)
         return self._embedder
 
-    def store(self, tenant_id: str) -> VectorStore:
+    def store(self, tenant_id: str) -> VectorDBInterface:
         with self._guard:
             if tenant_id not in self._stores:
-                self._stores[tenant_id] = open_vector_store(
-                    self.settings.VECTOR_STORE, self.settings.DATA_DIR, tenant_id
-                )
+                self._stores[tenant_id] = self._vectordb_factory.create(tenant_id)
             return self._stores[tenant_id]
 
     def _retrieval_config(self) -> RetrievalConfig:

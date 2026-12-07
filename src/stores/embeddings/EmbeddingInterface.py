@@ -1,4 +1,4 @@
-"""Embedding contract. Indexing and retrieval depend only on `Embedder`."""
+"""Embedding contract. Indexing and retrieval depend only on `EmbeddingInterface`."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ class EmbeddingError(RuntimeError):
     pass
 
 
-class Embedder(ABC):
+class EmbeddingInterface(ABC):
     name: str
     model: str
     dimensions: int
