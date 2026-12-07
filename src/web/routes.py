@@ -1,23 +1,22 @@
-"""Guest-facing pages: landing + chat (`/t/{tenant}`), tenant assets, and the embeddable widget."""
+"""Web pages: guest landing + chat (`/t/{tenant}`), tenant assets, the embeddable widget and `/admin`."""
 
 from __future__ import annotations
 
 import json
-import mimetypes
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
-from api.deps import get_tenant
-from api.tenants import public_catalog, public_config
-from models.TenantModel import Tenant
+from api.v1.deps import GuestTenant, tenant_controller
+from controllers.TenantController import TenantController
 
-WEB = Path(__file__).resolve().parents[1] / "web"
+WEB = Path(__file__).resolve().parent
+STATIC = WEB / "static"
 router = APIRouter(include_in_schema=False)
-ASSET_TYPES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"}
+Ctl = Annotated[TenantController, Depends(tenant_controller)]
 
 
 @lru_cache
@@ -30,13 +29,16 @@ def _json_for_script(data: object) -> str:
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
+def _escape(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
 @router.get("/t/{tenant}", response_class=HTMLResponse)
-def guest_page(request: Request, t: Annotated[Tenant, Depends(get_tenant)]) -> HTMLResponse:
-    settings = request.app.state.settings
+def guest_page(request: Request, t: GuestTenant, ctl: Ctl) -> HTMLResponse:
     boot = {
-        "tenant": public_config(t),
-        "catalog": public_catalog(t),
-        "debug": settings.DEBUG,
+        "tenant": ctl.public_config(t),
+        "catalog": ctl.public_catalog(t),
+        "debug": request.app.state.settings.DEBUG,
     }
     cfg = t.config
     html = (
@@ -51,12 +53,8 @@ def guest_page(request: Request, t: Annotated[Tenant, Depends(get_tenant)]) -> H
 
 
 @router.get("/t/{tenant}/assets/{path:path}")
-def tenant_asset(path: str, t: Annotated[Tenant, Depends(get_tenant)]) -> FileResponse:
-    base = (t.root / "assets").resolve()
-    target = (base / path).resolve()
-    if not target.is_relative_to(base) or not target.is_file() or target.suffix.lower() not in ASSET_TYPES:
-        raise HTTPException(status_code=404)
-    media = "image/svg+xml" if target.suffix.lower() == ".svg" else mimetypes.guess_type(target.name)[0]
+def tenant_asset(path: str, t: GuestTenant, ctl: Ctl) -> FileResponse:
+    target, media = ctl.asset_file(t, path)
     headers = {
         "Cache-Control": "public, max-age=3600",
         "X-Content-Type-Options": "nosniff",
@@ -69,10 +67,15 @@ def tenant_asset(path: str, t: Annotated[Tenant, Depends(get_tenant)]) -> FileRe
 @router.get("/widget.js")
 def widget_js() -> FileResponse:
     return FileResponse(
-        WEB / "static" / "widget.js",
+        STATIC / "js" / "widget.js",
         media_type="application/javascript",
         headers={"Cache-Control": "public, max-age=600"},
     )
+
+
+@router.get("/admin", response_class=HTMLResponse)
+def admin_page() -> FileResponse:
+    return FileResponse(WEB / "templates" / "admin.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/")
@@ -84,7 +87,3 @@ def root(request: Request):  # noqa: ANN201
     return HTMLResponse(
         f"<!doctype html><meta charset=utf-8><title>AI Concierge</title><h1>AI Concierge</h1><ul>{links}</ul>"
     )
-
-
-def _escape(s: str) -> str:
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")

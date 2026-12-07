@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
-from api.deps import get_registry, get_settings
+from api.v1.deps import get_registry, get_settings
 from core.config import Settings
 from models.database import Database
 from models.TenantModel import Tenant, TenantRegistry

@@ -24,7 +24,7 @@ def test_arabic_default_tenant_is_rtl(client):
 
 
 def test_boot_json_cannot_break_out_of_script():
-    from api.pages import _json_for_script
+    from web.routes import _json_for_script
 
     assert "</script>" not in _json_for_script({"x": "</script><script>alert(1)</script>"})
 
@@ -41,7 +41,7 @@ def test_assets_and_traversal(client):
 def test_widget_and_static(client):
     r = client.get("/widget.js")
     assert r.status_code == 200 and "data-tenant" in r.text
-    assert client.get("/static/guest.js").status_code == 200
+    assert client.get("/static/js/guest.js").status_code == 200
     assert client.get("/static/widget-demo.html").status_code == 200
     assert client.get("/t/nope").status_code == 404
 
@@ -58,3 +58,12 @@ def test_extractive_provider_picks_best_passage_and_handoff():
     system = "## Departments\n- spa: Spa (keywords: spa, massage)\n"
     out = llm._respond([Message("user", user.replace("When does the pool open?", "Book a massage"))], system)
     assert '"handoff": "spa"' in out
+
+
+def test_api_welcome_and_regrouped_static(client):
+    body = client.get("/api/v1/").json()
+    assert body["app_name"] and body["app_version"]
+    assert client.get("/static/css/guest.css").status_code == 200
+    assert client.get("/static/css/admin.css").status_code == 200
+    assert client.get("/static/js/admin.js").status_code == 200
+    assert "javascript" in client.get("/widget.js").headers["content-type"]

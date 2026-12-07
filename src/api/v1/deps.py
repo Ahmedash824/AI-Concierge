@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import HTTPException, Request
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from controllers.AdminController import COOKIE, CSRF_HEADER, AdminController
+from controllers.DataController import DataController
+from controllers.HandoffController import HandoffController
+from controllers.NLPController import NLPController
+from controllers.TenantController import TenantController
 from core.config import Settings
 from models.database import Database
-from models.enums.ResponseEnums import ResponseSignal
-from models.TenantModel import Tenant, TenantInvalid, TenantNotFound, TenantRegistry
+from models.TenantModel import Tenant, TenantRegistry
 
 
 def get_settings(request: Request) -> Settings:
@@ -26,10 +31,47 @@ def get_db(request: Request) -> Iterator[Session]:
     yield from db.session()
 
 
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+# --- controllers --------------------------------------------------------------------------------------
+def tenant_controller(request: Request) -> TenantController:
+    return TenantController(request.app.state)
+
+
+def data_controller(request: Request) -> DataController:
+    return DataController(request.app.state)
+
+
+def nlp_controller(request: Request) -> NLPController:
+    return NLPController(request.app.state)
+
+
+def handoff_controller(request: Request) -> HandoffController:
+    return HandoffController(request.app.state)
+
+
+def admin_controller(request: Request) -> AdminController:
+    return AdminController(request.app.state)
+
+
+# --- tenants & auth -----------------------------------------------------------------------------------
 def get_tenant(tenant: str, request: Request) -> Tenant:
-    try:
-        return get_registry(request).get(tenant)
-    except TenantNotFound:
-        raise HTTPException(status_code=404, detail=ResponseSignal.TENANT_NOT_FOUND.value) from None
-    except TenantInvalid:
-        raise HTTPException(status_code=503, detail=ResponseSignal.TENANT_INVALID.value) from None
+    return TenantController(request.app.state).get_public(tenant)
+
+
+def admin_tenant(tenant: str, request: Request) -> Tenant:
+    return TenantController(request.app.state).get_for_admin(tenant)
+
+
+def require_admin(request: Request) -> None:
+    AdminController(request.app.state).authorize(
+        request.cookies.get(COOKIE), request.method, request.headers.get(CSRF_HEADER)
+    )
+
+
+DB = Annotated[Session, Depends(get_db)]
+GuestTenant = Annotated[Tenant, Depends(get_tenant)]
+AdminTenant = Annotated[Tenant, Depends(admin_tenant)]
+Admin = Depends(require_admin)

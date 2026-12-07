@@ -15,12 +15,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from api import admin, chat, health, pages, tenants
+from api.v1 import admin, chat, health, tenants
 from core.config import Settings, get_settings
 from core.logging import configure_logging
 from core.ratelimit import RateLimiter
 from models.database import Database
 from models.TenantModel import TenantError, TenantRegistry
+from routes.base import base_router
 from services.chat_service import ChatEngine
 from services.handoff_service import HandoffFlow
 from services.index_service import IndexManager
@@ -29,6 +30,7 @@ from services.memory_service import SessionStore
 from services.notify_service import Notifier
 from stores.llm.LLMInterface import LLMInterface
 from stores.llm.LLMProviderFactory import LLMProviderFactory
+from web import routes as web
 
 log = logging.getLogger(__name__)
 
@@ -102,13 +104,13 @@ def create_app(settings: Settings | None = None, *, llm: LLMInterface | None = N
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+    app.include_router(base_router)
     app.include_router(health.router)
     app.include_router(tenants.router)
     app.include_router(chat.router)
     app.include_router(admin.router)
-    app.include_router(admin.page_router)
-    app.include_router(pages.router)
-    app.mount("/static", StaticFiles(directory=pages.WEB / "static"), name="static")
+    app.include_router(web.router)
+    app.mount("/static", StaticFiles(directory=web.STATIC), name="static")
     return app
 
 
