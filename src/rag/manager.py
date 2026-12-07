@@ -9,7 +9,7 @@ from collections.abc import Callable
 from typing import Any
 
 from core.config import Settings
-from rag.indexer import MANIFEST, Indexer, IndexReport, index_dir, read_manifest
+from ingestion.indexer import MANIFEST, Indexer, IndexReport, index_dir, read_manifest
 from rag.retriever import HybridRetriever, RetrievalConfig
 from stores.embeddings.EmbeddingInterface import EmbeddingInterface
 from stores.embeddings.EmbeddingProviderFactory import EmbeddingProviderFactory

@@ -1,5 +1,5 @@
-from rag.chunker import chunk_sections, split_text
-from rag.text import detect_language, normalize_ar, tokenize
+from ingestion.chunking import chunk_sections, split_text
+from ingestion.normalize import detect_language, normalize_ar, tokenize
 from rag.types import Section
 
 

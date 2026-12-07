@@ -17,7 +17,7 @@ from api.pages import WEB
 from core.ratelimit import RateLimiter
 from core.security import make_token, verify_password, verify_token
 from db.models import REQUEST_STATUSES, ServiceRequest
-from rag.loaders import SUPPORTED_SUFFIXES
+from ingestion.extraction import SUPPORTED_SUFFIXES
 from services import analytics
 from services.indexing import start_reindex
 from tenants.loader import Tenant, TenantError, TenantInvalid, TenantNotFound

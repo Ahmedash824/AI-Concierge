@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from rag.loaders import LoaderError, load_csv, load_file, load_html, load_markdown
+from ingestion.extraction import LoaderError, load_csv, load_file, load_html, load_markdown
 
 KNOWLEDGE = Path(__file__).resolve().parents[2] / "tenants" / "hotel-demo" / "knowledge"
 

@@ -7,7 +7,7 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
-from rag.indexer import index_dir, read_manifest
+from ingestion.indexer import index_dir, read_manifest
 
 log = logging.getLogger(__name__)
 

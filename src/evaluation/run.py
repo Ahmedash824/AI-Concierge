@@ -1,30 +1,13 @@
-"""Retrieval evaluation against a tenant's `eval/golden.yaml` (recall@k / hit rate, MRR)."""
+"""Retrieval evaluation: recall@k (hit rate) and MRR per language."""
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
-from pathlib import Path
 
-import yaml
-
+from evaluation.dataset import EvalCase, load_golden, normalize_for_match
 from rag.retriever import HybridRetriever
-from rag.text import normalize_ar
 
-
-def normalize_for_match(text: str) -> str:
-    text = normalize_ar(text.lower())
-    text = re.sub(r"[‐-―−]", "-", text)  # dashes
-    text = re.sub(r"(?<=\d)[,٬](?=\d{3})", "", text)  # thousands separators
-    text = text.replace("**", "")
-    return re.sub(r"\s+", " ", text)
-
-
-@dataclass
-class EvalCase:
-    q: str
-    lang: str
-    expect: list[str]
+__all__ = ["EvalCase", "EvalReport", "EvalResult", "evaluate", "load_golden"]
 
 
 @dataclass
@@ -58,11 +41,6 @@ class EvalReport:
             lines.append(f"recall@{self.k} {lang}: {self.recall(lang):.2f}  (n={n}, MRR {self.mrr(lang):.2f})")
         lines.append(f"recall@{self.k} all: {self.recall():.2f}  (n={len(self.results)}, MRR {self.mrr():.2f})")
         return "\n".join(lines)
-
-
-def load_golden(path: Path) -> list[EvalCase]:
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or []
-    return [EvalCase(q=d["q"], lang=d.get("lang", "en"), expect=list(d["expect"])) for d in data]
 
 
 def evaluate(retriever: HybridRetriever, cases: list[EvalCase], k: int = 5) -> EvalReport:

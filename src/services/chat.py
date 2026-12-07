@@ -17,8 +17,8 @@ from typing import Any
 from core.config import Settings
 from db.base import Database
 from db.models import ChatTurn
+from ingestion.normalize import detect_language, tokenize
 from rag.manager import IndexManager, IndexNotReady
-from rag.text import detect_language, tokenize
 from rag.types import RetrievedChunk
 from services.fields import SENSITIVE_REPLY, contains_sensitive, mask_sensitive
 from services.handoff import Action, FlowReply, HandoffFlow

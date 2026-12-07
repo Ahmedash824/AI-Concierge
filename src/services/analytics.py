@@ -11,7 +11,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from db.models import ChatTurn, ServiceRequest
-from rag.text import normalize_ar
+from ingestion.normalize import normalize_ar
 
 
 def _range(start: date | None, end: date | None) -> tuple[datetime | None, datetime | None]:

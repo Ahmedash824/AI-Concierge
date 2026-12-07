@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rag.chunker import chunk_id
+from ingestion.chunking import chunk_id
 from rag.types import Chunk
 from tenants.schema import Catalog, CatalogItem
 

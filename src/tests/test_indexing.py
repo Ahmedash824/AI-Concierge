@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from core.config import Settings
-from rag.evaluate import evaluate, load_golden
-from rag.indexer import Indexer, read_chunks
+from evaluation.run import evaluate, load_golden
+from ingestion.indexer import Indexer, read_chunks
 from rag.manager import IndexManager, IndexNotReady
 from rag.retriever import HybridRetriever, rrf_fuse
 from stores.embeddings.providers.HashingEmbedder import HashingEmbedder

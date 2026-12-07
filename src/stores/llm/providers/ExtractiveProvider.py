@@ -10,7 +10,7 @@ import json
 import re
 from collections.abc import AsyncIterator, Sequence
 
-from rag.text import detect_language, tokenize
+from ingestion.normalize import detect_language, tokenize
 from stores.llm.LLMInterface import Completion, LLMInterface, Message, StreamChunk, Usage
 
 _DOC = re.compile(r'<doc id="(c\d+)" title="([^"]*)">\n(.*?)\n</doc>', re.S)

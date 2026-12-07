@@ -20,7 +20,7 @@ from sqlalchemy.exc import IntegrityError
 
 from db.base import Database
 from db.models import ServiceRequest
-from rag.text import normalize_ar
+from ingestion.normalize import normalize_ar
 from services.fields import (
     ERRORS,
     SENSITIVE_REPLY,

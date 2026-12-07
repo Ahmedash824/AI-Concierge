@@ -89,7 +89,7 @@ def cmd_index(args: argparse.Namespace) -> int:
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
-    from rag.evaluate import evaluate, load_golden
+    from evaluation.run import evaluate, load_golden
 
     manager = _manager()
     tenant = manager.registry.get(args.tenant)

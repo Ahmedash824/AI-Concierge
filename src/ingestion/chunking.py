@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from rag.text import detect_language
+from ingestion.normalize import detect_language
 from rag.types import Chunk, Section
 
 _SENTENCE_END = re.compile(r"(?<=[.!?؟。])\s+|\n")

@@ -11,8 +11,8 @@ import yaml
 from fastapi.testclient import TestClient
 
 from core.config import Settings
+from ingestion.indexer import Indexer
 from main import create_app
-from rag.indexer import Indexer
 from stores.embeddings.providers.HashingEmbedder import HashingEmbedder
 from stores.llm.LLMInterface import Message
 from stores.llm.providers.FakeProvider import FakeProvider
