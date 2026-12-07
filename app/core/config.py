@@ -55,7 +55,21 @@ class Settings(BaseSettings):
     vector_weight: float = 1.0
     rrf_k: int = 60
 
+    # Chat
+    memory_turns: int = 8
+    max_message_chars: int = 1000
+
+    # Notifications (email is skipped when SMTP_HOST is empty)
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str | None = None
+    smtp_starttls: bool = True
+    webhook_timeout_seconds: float = 8.0
+
     # Web / security
+    public_base_url: str | None = None  # e.g. https://concierge.example.com (for QR codes / widget)
     cors_origins: list[str] = ["*"]
     admin_password_hash: str | None = None
     secret_key: str = "change-me"

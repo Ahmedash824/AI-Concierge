@@ -39,3 +39,19 @@ Defaults picked without asking, so they can be revisited.
 | 20 | Arabic BM25: alef/yaa/taa-marbuta/hamza normalisation, diacritics + tatweel removed, Arabic-Indic digits → Western, article/conjunction prefixes stripped, MSA + Egyptian/Gulf stop-words. English: stop-words + plural stripping. | Ported and extended from the reference project. |
 | 21 | Golden set lives in `tenants/<id>/eval/golden.yaml`; a question is a hit when an expected answer string appears in a top-k chunk (EN or AR version). | Robust to re-chunking (chunk ids change), unlike id-based labels. |
 | 22 | Arabic fact sheet is DOCX and the English one is PDF. | Arabic text extracted from PDFs often comes out in visual order; real clients will send both, and DOCX keeps Arabic clean. |
+
+## Phases 3–4 — Chat engine and handoff
+
+| # | Decision | Why |
+|---|----------|-----|
+| 23 | One streamed LLM call per turn: the model writes the answer, then `<<<META>>>{answered, handoff, suggestions}`. A stream filter hides the trailer and `[cN]` citations as they arrive. | No second LLM call → lowest first-token latency; still gives chips, unknown detection and handoff intent. |
+| 24 | Context chunks get short ids (`c1…c5`); cited ids are validated against what was sent (ported from the reference citation validator, incl. grouped/labelled ids). Sources are always returned by the API with a `cited` flag; the UI shows them only in debug mode. | Grounding + debuggability without exposing internals to guests. |
+| 25 | Reply language follows the message (`ar`/`en`/`other`); very short messages ("ok", "2") reuse the session language, then the UI language. | Guests switch languages; "ok" is not a language signal. |
+| 26 | Short follow-ups (≤3 content words) are retrieved together with the previous guest message. | Cheap query rewriting without an extra LLM call. |
+| 27 | Memory: in-process LRU of sessions (8 turns, 6 h TTL, 5,000 sessions). History stores the guest's text without the retrieved context. | Single-worker target; transcripts are in the DB anyway. |
+| 28 | Handoff is a state machine in the session: fields come from the department's `required_fields` plus optional notes; one JSON LLM call per message extracts values (dates resolved against "today" in the tenant's timezone), with keyword shortcuts for yes/no/cancel/edit and a fallback that assigns the answer to the field just asked. Questions asked mid-flow are answered from the KB, then the flow resumes. | Natural multi-field answers ("Sara, 2 guests, 15–18 Jan") but still works if the LLM fails. |
+| 29 | Card-like numbers (Luhn-valid) and ID/CVV mentions are refused with a safety message and masked before anything is stored. | "Never collect payment or ID details." |
+| 30 | References look like `SB-261207-K7QF` (initials of the tenant name, date, 4 random unambiguous chars), unique in the DB. | Easy to read over the phone. |
+| 31 | Notifications run in the background after the guest gets the reference; email (SMTP, optional) and webhook (JSON, `X-Concierge-Signature: sha256=HMAC(SECRET_KEY, body)`) are independent; results are stored on the request. WhatsApp uses a `wa.me` link with a prefilled summary returned to the guest. | Slow SMTP/webhooks never delay the reply; one failing channel doesn't block the other. |
+| 32 | If the LLM key is missing, the app still starts (health OK, chat replies "not configured"). | A misconfigured deploy should be visible, not crash-looping. |
+| 33 | Rate limit: in-memory sliding window per IP and per session (`RATE_LIMIT_PER_MINUTE`, default 20). | Enough for one worker; swap for Redis when scaling out. |

@@ -28,6 +28,7 @@ def health(
         "version": settings.version,
         "database": "ok" if db_ok else "error",
         "llm_provider": settings.llm_provider,
+        "llm_model": getattr(request.app.state.llm, "model", None),
         "embedding_provider": settings.embedding_provider,
         "tenants": tenants_ok,
         "tenant_errors": tenants_bad,
