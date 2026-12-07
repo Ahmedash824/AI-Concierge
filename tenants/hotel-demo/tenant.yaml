@@ -1,0 +1,64 @@
+# Fictional demo hotel. All names, numbers and contacts are invented.
+id: hotel-demo
+name:
+  en: Sahar Bay Resort & Spa
+  ar: منتجع سحر باي والسبا
+tagline:
+  en: Where the desert meets the sea
+  ar: حيث تلتقي الصحراء بالبحر
+languages: [en, ar]
+default_language: en
+timezone: Africa/Cairo
+greeting:
+  en: Welcome to Sahar Bay Resort & Spa. I'm your digital concierge — how may I help you today?
+  ar: أهلاً بك في منتجع سحر باي والسبا. أنا الكونسيرج الرقمي، كيف يمكنني مساعدتك اليوم؟
+tone: warm, elegant, concise and professional — like a five-star concierge
+branding:
+  primary_color: "#16324F"
+  accent_color: "#C9A45C"
+  background_color: "#FBF8F3"
+  logo: null
+  hero_image: https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=70
+default_department: front-desk
+contact:
+  phone: "+20 100 000 0000"
+  email: hello@sahar-bay.example
+departments:
+  - id: reservations
+    name: {en: Reservations, ar: الحجوزات}
+    description: {en: "Room, suite and villa bookings, packages and availability", ar: "حجز الغرف والأجنحة والفلل والباقات"}
+    keywords: [book, booking, reserve, room, suite, villa, stay, package, honeymoon, حجز, غرفة, جناح, فيلا, باقة]
+    channels:
+      email: [reservations@sahar-bay.example]
+      whatsapp: "201000000001"
+    required_fields: [name, phone, check_in, check_out, guests]
+  - id: restaurant
+    name: {en: Dining, ar: المطاعم}
+    description: {en: "Table reservations at our restaurants, café and lounge", ar: "حجز الطاولات في المطاعم والمقهى والصالة"}
+    keywords: [table, dinner, lunch, breakfast, restaurant, café, طاولة, عشاء, غداء, مطعم]
+    channels:
+      email: [dining@sahar-bay.example]
+      whatsapp: "201000000002"
+    required_fields: [name, phone, date, time, guests]
+  - id: spa
+    name: {en: Spa, ar: السبا}
+    description: {en: "Spa treatments and wellness appointments", ar: "جلسات السبا والعناية"}
+    keywords: [spa, massage, treatment, hammam, سبا, مساج, تدليك, حمام]
+    channels:
+      email: [spa@sahar-bay.example]
+    required_fields: [name, phone, date, time]
+  - id: events
+    name: {en: Events & Weddings, ar: المناسبات والأفراح}
+    description: {en: "Weddings, conferences and private events", ar: "حفلات الزفاف والمؤتمرات والمناسبات الخاصة"}
+    keywords: [wedding, event, conference, meeting, party, زفاف, فرح, مؤتمر, حفلة]
+    channels:
+      email: [events@sahar-bay.example]
+    required_fields: [name, phone, date, guests]
+  - id: front-desk
+    name: {en: Front Desk, ar: الاستقبال}
+    description: {en: "General requests, transfers and anything else", ar: "الطلبات العامة والتوصيلات وأي استفسار آخر"}
+    keywords: [help, transfer, taxi, airport, late checkout, استقبال, مطار, توصيل]
+    channels:
+      email: [frontdesk@sahar-bay.example]
+      whatsapp: "201000000000"
+    required_fields: [name, phone]

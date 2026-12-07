@@ -1,0 +1,15 @@
+# Phase 1 placeholder — the full catalog (rooms, packages, dining, spa, leisure) arrives in Phase 2.
+categories:
+  rooms: {en: Rooms & Suites, ar: الغرف والأجنحة}
+items:
+  - id: deluxe-sea-view
+    category: rooms
+    title: {en: Deluxe Sea View Room, ar: غرفة ديلوكس بإطلالة بحرية}
+    description:
+      en: 42 m² room with a private balcony overlooking the bay.
+      ar: غرفة بمساحة ٤٢ م² مع شرفة خاصة تطل على الخليج.
+    image: https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=70
+    price_from: 4200
+    currency: EGP
+    price_unit: {en: per night, ar: لليلة}
+    department: reservations

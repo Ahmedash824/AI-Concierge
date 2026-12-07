@@ -1,0 +1,61 @@
+"""Application settings. Everything deployment-specific comes from the environment / `.env`."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LLMProviderName = Literal["gemini", "groq", "fake"]
+EmbeddingProviderName = Literal["gemini", "local", "fake"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "AI Concierge"
+    version: str = "0.1.0"
+    environment: Literal["dev", "test", "prod"] = "dev"
+    debug: bool = False
+    log_level: str = "INFO"
+
+    # Paths / storage
+    tenants_dir: Path = Path("tenants")
+    data_dir: Path = Path("data")
+    database_url: str = "sqlite:///./data/concierge.db"
+
+    # LLM
+    llm_provider: LLMProviderName = "gemini"
+    llm_temperature: float = 0.2
+    llm_max_tokens: int = 700
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.6-flash"
+    # Optional latency knobs; left unset so the model default applies. Gemini 3.x uses a
+    # level ("minimal"/"low"/...), Gemini 2.5 uses a token budget (0 disables thinking).
+    gemini_thinking_level: str | None = None
+    gemini_thinking_budget: int | None = None
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-120b"
+
+    # Embeddings
+    embedding_provider: EmbeddingProviderName = "gemini"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    embedding_dimensions: int = 768
+    local_embedding_model: str = "intfloat/multilingual-e5-base"
+
+    # Web / security
+    cors_origins: list[str] = ["*"]
+    admin_password_hash: str | None = None
+    secret_key: str = "change-me"
+    rate_limit_per_minute: int = 20
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,3 @@
+- Address guests politely; in Arabic use a warm, respectful register (حضرتك).
+- When a guest mentions a special occasion (anniversary, honeymoon, birthday), you may suggest the matching package.
+- Transfers from Hurghada airport are arranged by the Front Desk.

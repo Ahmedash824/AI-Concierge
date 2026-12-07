@@ -1,0 +1,25 @@
+# Tiny fictional clinic tenant — proves multi-tenancy with zero code changes.
+id: clinic-demo
+name:
+  en: Nour Family Clinic
+  ar: عيادة نور للأسرة
+languages: [ar, en]
+default_language: ar
+timezone: Africa/Cairo
+greeting:
+  en: Hello! I'm the Nour Family Clinic assistant. How can I help?
+  ar: مرحباً! أنا مساعد عيادة نور للأسرة. كيف أقدر أساعدك؟
+tone: calm, reassuring and clear; never gives medical diagnoses
+branding:
+  primary_color: "#0F6E6E"
+  accent_color: "#7FC8A9"
+  background_color: "#F5FBFA"
+default_department: appointments
+departments:
+  - id: appointments
+    name: {en: Appointments, ar: المواعيد}
+    keywords: [appointment, booking, doctor, موعد, حجز, دكتور]
+    channels:
+      email: [appointments@nour-clinic.example]
+      whatsapp: "201000000099"
+    required_fields: [name, phone, date]

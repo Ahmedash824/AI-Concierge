@@ -1,0 +1,2 @@
+# Optional: local multilingual-e5 embeddings (EMBEDDING_PROVIDER=local). Needs ~1 GB extra RAM.
+sentence-transformers>=3.0
