@@ -200,7 +200,8 @@ ERRORS = {
 }
 
 # --- sensitive data -----------------------------------------------------------------------------------
-_CARD = re.compile(r"(?:\d[ -]?){13,19}")
+_DIGIT_RUN = re.compile(r"\d(?:[ -]?\d){12,}")
+_DIGIT_WORD = re.compile(r"\S*\d\S*")
 _SENSITIVE_WORDS = re.compile(
     r"\b(cvv|cvc|card number|credit card|passport (?:no|number)|national id)\b"
     r"|رقم البطاقة|الفيزا|رقم الجواز|الرقم القومي|كود الأمان",
@@ -220,24 +221,41 @@ def _luhn(digits: str) -> bool:
     return total % 10 == 0
 
 
-def find_card_numbers(text: str) -> list[str]:
-    out = []
-    for m in _CARD.finditer(text.translate(_AR_DIGITS)):
-        digits = re.sub(r"\D", "", m.group())
-        if 13 <= len(digits) <= 19 and _luhn(digits):
-            out.append(m.group())
-    return out
+def _has_card(run: str) -> bool:
+    """True if consecutive digit groups of `run` form a card number (it may be followed by a CVV or expiry)."""
+    groups = re.split(r"[ -]", run)
+    for i in range(len(groups)):
+        digits = ""
+        for group in groups[i:]:
+            digits += group
+            if len(digits) > 19:
+                break
+            if len(digits) >= 13 and _luhn(digits):
+                return True
+    return False
+
+
+def _card_spans(text: str) -> list[tuple[int, int]]:
+    # translating digits keeps every character position, so the spans are valid in the original text too
+    return [m.span() for m in _DIGIT_RUN.finditer(text.translate(_AR_DIGITS)) if _has_card(m.group())]
+
+
+def _mentions_secret(text: str) -> bool:
+    """A CVV / card / passport / national ID mention together with some number."""
+    return bool(_SENSITIVE_WORDS.search(text) and _DIGITS.search(text))
 
 
 def contains_sensitive(text: str) -> bool:
-    return bool(find_card_numbers(text)) or bool(_SENSITIVE_WORDS.search(text) and _DIGITS.search(text))
+    return bool(_card_spans(text)) or _mentions_secret(text)
 
 
 def mask_sensitive(text: str) -> str:
-    """Mask card-like numbers before anything is stored or logged."""
-    for card in find_card_numbers(text):
-        text = text.replace(card, "[redacted]")
-    return text
+    """Mask card, CVV and ID numbers (Latin or Arabic digits) before anything is stored or logged."""
+    secret = _mentions_secret(text)
+    for start, end in reversed(_card_spans(text)):
+        text = f"{text[:start]}[redacted]{text[end:]}"
+    # we can't tell which number is the CVV / ID, so mask them all
+    return _DIGIT_WORD.sub("[redacted]", text) if secret else text
 
 
 SENSITIVE_REPLY = {

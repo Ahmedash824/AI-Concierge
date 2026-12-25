@@ -7,6 +7,7 @@
     python src/manage.py search <tenant> "question"      debug: show hybrid retrieval results
     python src/manage.py new-tenant <id> --name "..."    scaffold tenants/<id>/
     python src/manage.py hash-password                   print an ADMIN_PASSWORD_HASH line for src/.env
+    python src/manage.py webhook-secret <tenant>         print the secret that signs a client's webhooks
 
 Exit code is 0 on success and 1 on failure, so scripts can rely on it.
 """
@@ -52,8 +53,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         port=args.port,
         reload=args.reload,
         reload_dirs=[str(SRC_DIR)] if args.reload else None,
-        proxy_headers=True,
-        forwarded_allow_ips="*",
+        proxy_headers=True,  # from the proxies in $FORWARDED_ALLOW_IPS (default: this machine only)
     )
     return 0
 
@@ -221,6 +221,14 @@ def cmd_hash_password(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_webhook_secret(args: argparse.Namespace) -> int:
+    from core.security import webhook_secret
+
+    _registry().get(args.tenant)  # fail on a typo instead of printing a useless secret
+    print(webhook_secret(get_settings().SECRET_KEY, args.tenant))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python src/manage.py", description="AI Concierge tools")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -261,6 +269,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("hash-password", help="print an ADMIN_PASSWORD_HASH line for .env")
     p.add_argument("--password", help="non-interactive (avoid: ends up in shell history)")
     p.set_defaults(func=cmd_hash_password)
+
+    p = sub.add_parser("webhook-secret", help="print the secret that signs a tenant's webhooks")
+    p.add_argument("tenant")
+    p.set_defaults(func=cmd_webhook_secret)
     return parser
 
 

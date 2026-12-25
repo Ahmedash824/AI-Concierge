@@ -74,6 +74,7 @@ Then open:
 | `python src/manage.py eval <tenant>` | Retrieval recall@5 / MRR on `tenants/<id>/eval/golden.yaml` |
 | `python src/manage.py search <tenant> "question"` | Show what retrieval returns for a question |
 | `python src/manage.py hash-password` | Print the `ADMIN_PASSWORD_HASH` line for `src/.env` |
+| `python src/manage.py webhook-secret <tenant>` | Print the secret a client uses to verify webhook signatures |
 | `cd src && pytest` | Test suite (offline; live Gemini tests run with `RUN_LIVE=1`) |
 | `python scripts/smoke_chat.py` | Ask live questions and print first-token and total latency |
 

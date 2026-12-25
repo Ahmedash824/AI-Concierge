@@ -1,5 +1,5 @@
 fastapi>=0.115,<1.0
-uvicorn[standard]>=0.30
+uvicorn[standard]>=0.31
 pydantic[email]>=2.7,<3.0
 pydantic-settings>=2.3
 sqlalchemy>=2.0

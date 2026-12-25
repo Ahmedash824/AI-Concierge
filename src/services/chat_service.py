@@ -95,6 +95,7 @@ class ChatEngine:
         self.handoff = handoff
         self.db = db
         self.settings = settings
+        self.llm_failing = False  # did the last LLM answer fail? (shown by /health)
 
     # --- retrieval -----------------------------------------------------------------------------------
     def _retrieve(self, tenant_id: str, query: str) -> list[RetrievedChunk]:
@@ -139,7 +140,7 @@ class ChatEngine:
         if req.action and req.action.startswith("handoff"):
             dept = req.action.partition(":")[2] or None
             # a "Request" button on a catalog card sends the item as the message: keep it as the subject
-            subject = message if dept and message else None
+            subject = safe_message if dept and message else None
             flow_reply = self.handoff.start(state, tenant, dept, ui_lang, subject=subject)
         elif self.handoff.active(state):
             flow_reply = await self.handoff.step(state, tenant, message, ui_lang, session_id)
@@ -179,8 +180,10 @@ class ChatEngine:
                     result.answer += final.visible
                     yield "token", final.visible
                 meta = final.meta
+                self.llm_failing = False
             except LLMError as exc:
                 log.error("LLM failure for %s: %s", tenant.id, exc)
+                self.llm_failing = True
                 text = _tx("error", ui_lang)
                 emit_time()
                 yield "token", text

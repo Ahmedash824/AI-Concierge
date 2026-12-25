@@ -33,6 +33,11 @@ def verify_password(password: str, stored: str | None) -> bool:
     return hmac.compare_digest(candidate.hex(), digest)
 
 
+def webhook_secret(secret_key: str, tenant_id: str) -> str:
+    """Signing secret of one tenant's webhooks: safe to share with that client, reveals nothing about SECRET_KEY."""
+    return hmac.new(secret_key.encode(), f"webhook:{tenant_id}".encode(), hashlib.sha256).hexdigest()
+
+
 def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 

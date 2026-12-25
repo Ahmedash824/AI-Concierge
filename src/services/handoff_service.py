@@ -41,7 +41,14 @@ _YES = set(
     "yes y yep yeah sure ok okay confirm confirmed correct right send please go ahead نعم اه ايوه ايوا تمام اكد تاكيد "
     "موافق صح صحيح ارسل ابعت اكيد يلا".split()
 )
-_NO = set("no nope cancel stop nevermind لا الغاء الغي خلاص بلاش".split())
+_CANCEL = set("cancel stop nevermind الغاء الغي بلاش".split())
+_NO = set("no nope لا خلاص".split())
+# words that may surround a plain "no" / "cancel" without adding information
+_FILLER = set(
+    "please thanks thank you i it this that the my request booking dont don t want never mind "
+    "من فضلك شكرا هذا الطلب طلبي الحجز حجزي اريد عايز".split()
+)
+_NEGATION = _NO | _CANCEL | set("not dont don never wait مش ليس لسه".split())
 _EDIT = set("edit change modify fix wrong تعديل عدل غير تغيير غلط".split())
 _NONE = set("no none nothing nope thanks لا مفيش لاشيء شيء ابدا شكرا توجد يوجد ملاحظات طلبات اي".split())
 
@@ -283,6 +290,15 @@ class HandoffFlow:
         state.data[STATE_KEY] = st
         return self._ask(st, dept, lang, prefix=_t("start", lang, dept=dept.name.get(lang)) if intro else "")
 
+    @staticmethod
+    def _is_cancel(wordset: set[str], short: bool, *, asked_notes: bool) -> bool:
+        """A clear "no" / "cancel". Anything that says more ("no, change the date", "no preference") is
+        left to the edit step or the extractor, so a request is never dropped by accident."""
+        bare = wordset <= _CANCEL | _NO | _FILLER
+        if wordset & _CANCEL or {"never", "mind"} <= wordset:
+            return bare or (short and not asked_notes and not wordset & _EDIT)
+        return bare and bool(wordset & _NO) and not asked_notes  # "no" to "any notes?" is an answer
+
     async def step(self, state: SessionState, tenant: Tenant, message: str, lang: str, session_id: str) -> FlowReply:
         st = state.data[STATE_KEY]
         dept = tenant.config.department(st["dept"])
@@ -299,11 +315,11 @@ class HandoffFlow:
         wordset = set(words)
         short = len(words) <= 4
 
-        if short and wordset & _NO and not (st["stage"] == "collecting" and st.get("asked") == "notes"):
+        if self._is_cancel(wordset, short, asked_notes=st["stage"] == "collecting" and st.get("asked") == "notes"):
             return self._cancel(state, lang)
 
         if st["stage"] == "confirming":
-            if short and wordset & _YES and not wordset & _EDIT:
+            if short and wordset & _YES and not wordset & (_EDIT | _NEGATION):
                 return await self._submit(state, tenant, dept, lang, session_id)
             if short and wordset & _EDIT:
                 return FlowReply(
