@@ -10,6 +10,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from core.security import webhook_secret
 from main import create_app
 from models.db_schemas import ServiceRequest
 from services.fields import FieldError, contains_sensitive, v_date, v_phone, v_time
@@ -102,7 +103,9 @@ def test_booking_end_to_end(wired):
     assert len(hooks) == 1
     payload = json.loads(hooks[0].content)
     assert payload["reference"] == ref and payload["fields"]["guests"] == "2"
-    assert hooks[0].headers["X-Concierge-Signature"] == sign(hooks[0].content, "test-secret")
+    assert hooks[0].headers["X-Concierge-Signature"] == sign(
+        hooks[0].content, webhook_secret("test-secret", "hotel-demo")
+    )
     assert str(hooks[0].url) == WEBHOOK_URL
     assert len(FakeSMTP.sent) == 1 and FakeSMTP.sent[0]["To"] == "reservations@sahar-bay.example"
     with app.state.db.session_factory() as db:

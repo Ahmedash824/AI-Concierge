@@ -18,7 +18,7 @@ The app is a single Docker container: FastAPI with one uvicorn worker, SQLite, a
 | `SMTP_*` | for email | any SMTP provider (Gmail app password, Brevo, Mailgun, SES…) |
 | `CORS_ORIGINS` | | defaults to `*`; the widget uses an iframe, so this only matters for direct API use |
 
-**On first boot**, the container copies the tenants bundled in the image to `TENANTS_DIR`, but only if that folder is empty. It then indexes any tenant that has no index yet, in the background, which takes a few seconds per tenant. `/health` reports `ok` immediately.
+**On first boot**, the container copies the tenants bundled in the image to `TENANTS_DIR`, but only if that folder is empty. It then indexes any tenant that has no index yet, or whose files changed, in the background, which takes a few seconds per tenant. `/health` reports `ok` immediately.
 
 ---
 
@@ -79,12 +79,16 @@ Put a TLS proxy in front, for example Caddy (`your-domain { reverse_proxy localh
 
 **Updating:** run `git pull && docker compose up -d --build`. Indexes update incrementally on boot.
 
+**Proxies and rate limits:** the login and chat limits count requests per client IP. The app reads that IP from `X-Forwarded-For` only when the request comes through a proxy listed in `FORWARDED_ALLOW_IPS` (default in the image: private networks). If your proxy or CDN has public addresses, add its ranges to that variable. Never use `*`, which lets anyone fake their IP.
+
 ---
 
 ## Operations
 
 - **Backups:** copy `/app/data` (`concierge.db` and `tenants/`). Indexes can always be rebuilt with `python src/manage.py index all --full`.
 - **Adding a client in production:** create it in `tenants/` and redeploy, or copy the folder onto the volume. Then press *Re-index* in the admin panel. See [NEW_CLIENT.md](NEW_CLIENT.md).
+- **Health:** `/health` always answers HTTP 200, with `"status": "degraded"` when the database, a tenant's files, its index (`index_errors`) or the last LLM call (`llm`) failed. Point your monitoring at the `status` field.
+- **Webhooks:** each client's webhooks are signed with their own secret (`python src/manage.py webhook-secret <id>`). It changes if `SECRET_KEY` changes. Never give a client `SECRET_KEY` itself.
 - **Logs:** each chat turn is logged as a single line with latency and token counts. The same data is in the `chat_turns` table and the admin panel.
 - **Scaling:**
   - One worker handles dozens of concurrent chats, because the work is I/O-bound on the LLM API.

@@ -80,20 +80,27 @@ class IndexManager:
         self._retrievers[tenant_id] = (mtime, retriever)
         return retriever
 
+    def _indexer(self, tenant_id: str, embedder: EmbeddingInterface) -> Indexer:
+        return Indexer(
+            self.registry.get(tenant_id),
+            embedder,
+            self.store(tenant_id),
+            self.settings.DATA_DIR,
+            chunk_size=self.settings.CHUNK_SIZE,
+            chunk_overlap=self.settings.CHUNK_OVERLAP,
+        )
+
+    def is_stale(self, tenant_id: str) -> bool:
+        """True if re-indexing would change something (False when it can't run for lack of an embedder)."""
+        embedder = self.embedder
+        return embedder is not None and self._indexer(tenant_id, embedder).is_stale()
+
     def reindex(self, tenant_id: str, *, full: bool = False) -> IndexReport:
-        tenant = self.registry.get(tenant_id)
         embedder = self.embedder
         if embedder is None:
             raise IndexNotReady(f"cannot index without an embedder: {self.embedder_error}")
         with self._locks[tenant_id]:
-            report = Indexer(
-                tenant,
-                embedder,
-                self.store(tenant_id),
-                self.settings.DATA_DIR,
-                chunk_size=self.settings.CHUNK_SIZE,
-                chunk_overlap=self.settings.CHUNK_OVERLAP,
-            ).run(full=full)
+            report = self._indexer(tenant_id, embedder).run(full=full)
             self._retrievers.pop(tenant_id, None)
             return report
 

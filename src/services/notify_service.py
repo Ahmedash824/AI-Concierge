@@ -16,6 +16,7 @@ from urllib.parse import quote
 import httpx
 
 from core.config import Settings
+from core.security import webhook_secret
 from models.db_schemas.tenant import Department, TenantConfig
 
 log = logging.getLogger(__name__)
@@ -91,7 +92,8 @@ class Notifier:
         if not url:
             return False
         body = json.dumps(n.payload(), ensure_ascii=False).encode()
-        headers = {"Content-Type": "application/json", "X-Concierge-Signature": sign(body, self.settings.SECRET_KEY)}
+        secret = webhook_secret(self.settings.SECRET_KEY, n.tenant.id)
+        headers = {"Content-Type": "application/json", "X-Concierge-Signature": sign(body, secret)}
         client = self._http or httpx.AsyncClient(timeout=self.settings.WEBHOOK_TIMEOUT_SECONDS)
         try:
             resp = await client.post(str(url), content=body, headers=headers)

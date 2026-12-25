@@ -127,6 +127,19 @@ class Indexer:
         sections = load_html(prefetched or "", target) if source.startswith("url:") else load_file(target)
         return chunk_sections(sections, source, size=self.chunk_size, overlap=self.chunk_overlap)
 
+    @property
+    def _pipeline(self) -> str:
+        return f"v{PIPELINE_VERSION}:{self.chunk_size}:{self.chunk_overlap}"
+
+    def is_stale(self) -> bool:
+        """Compare the manifest with the files on disk. Web pages are not fetched, only the list of URLs."""
+        manifest = read_manifest(self.dir)
+        if manifest.get("embedder") != self.embedder.fingerprint or manifest.get("pipeline") != self._pipeline:
+            return True
+        indexed = {name: entry["hash"] for name, entry in manifest.get("files", {}).items()}
+        sources = {name: digest for name, (digest, _) in self._sources().items()}
+        return indexed.keys() != sources.keys() or any(d and d != indexed[name] for name, d in sources.items())
+
     # --- main entry ---------------------------------------------------------------------------------
     def run(self, *, full: bool = False) -> IndexReport:
         report = IndexReport(tenant=self.tenant.id)
@@ -134,7 +147,7 @@ class Indexer:
         old_files: dict[str, dict[str, Any]] = manifest.get("files", {})
         old_chunks = {c.id: c for c in read_chunks(self.dir)}
 
-        pipeline = f"v{PIPELINE_VERSION}:{self.chunk_size}:{self.chunk_overlap}"
+        pipeline = self._pipeline
         if full or manifest.get("embedder") != self.embedder.fingerprint or manifest.get("pipeline") != pipeline:
             report.full_rebuild = True
             self.store.reset()

@@ -43,12 +43,22 @@ def start_reindex(state: Any, tenant_id: str, *, full: bool = False, reason: str
 
 
 def needs_index(state: Any, tenant_id: str) -> bool:
-    """True if a tenant has no index yet, or it was built with a different embedder than the current one."""
-    manifest = read_manifest(index_dir(state.settings.DATA_DIR, tenant_id))
-    if not manifest:
+    """True if a tenant has no index yet, or its files, the embedder or the chunking changed since it was built."""
+    if not read_manifest(index_dir(state.settings.DATA_DIR, tenant_id)):
         return True
-    embedder = state.indexes.embedder
-    return embedder is not None and manifest.get("embedder") != embedder.fingerprint
+    try:
+        return state.indexes.is_stale(tenant_id)
+    except Exception as exc:  # e.g. an unreadable file: never block startup, let the job report it
+        log.warning("could not check the index of %s: %s", tenant_id, exc)
+        return True
+
+
+def index_problem(state: Any, tenant_id: str) -> bool:
+    """True if the last indexing run failed, or there is no index and none is being built."""
+    job = state.index_jobs.get(tenant_id)
+    if job and job["status"] != "done":
+        return job["status"] == "error"
+    return not read_manifest(index_dir(state.settings.DATA_DIR, tenant_id))
 
 
 def auto_index(state: Any, tenant_ids: list[str]) -> list[str]:
